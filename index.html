@@ -88,6 +88,19 @@ section[hidden],header[hidden]{display:none}
 .here{fill:var(--chili);stroke:#fff;stroke-width:3}
 .pulse{fill:none;stroke:var(--chili);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:p 2s ease-out infinite}
 @keyframes p{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+/* Transitions douces */
+nav .tabs a{transition:background-color .3s ease,color .3s ease,transform .2s ease,padding .2s ease}
+nav .tabs a:not([aria-current=page]):hover{transform:translateY(-3px)}
+body{transition:background-color .4s ease}
+html{scroll-behavior:smooth}
+::view-transition-old(root){animation:vt-out .18s ease-in both}
+::view-transition-new(root){animation:vt-in .38s cubic-bezier(.2,.7,.2,1) both}
+nav{view-transition-name:entete-nav}
+::view-transition-group(entete-nav){animation-duration:.3s}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
+.entree{animation:vt-in .38s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.entree{animation:none}nav .tabs a,body{transition:none}html{scroll-behavior:auto}nav .tabs a:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
 .legend i{display:inline-block;width:26px;height:0;border-top:3px dashed var(--mute);vertical-align:middle;margin-right:6px}
@@ -629,11 +642,11 @@ $('paysv').addEventListener('click', e => { const b = e.target.closest('.jump bu
 
 const baseTitle = document.title;
 const TABS = ['nouveau', 'carte', 'pays', 'journal'];
-const route = () => {
+const applyRoute = () => {
   const hs = location.hash.slice(1);
   const code = Object.keys(SLUG).find(k => SLUG[k] === hs && COUNTRIES.some(c => c.code === k));
   document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (err) {} });
-  if (hs === 'partager') { document.getElementById('partager').scrollIntoView(); return; }
+  if (hs === 'partager') { document.getElementById('partager').scrollIntoView({ behavior: 'smooth' }); return 'partager'; }
   const tab = code ? 'pays' : (TABS.includes(hs) ? hs : (hs === 'itineraire' ? 'pays' : 'nouveau'));
   document.body.dataset.tab = tab;
   document.querySelectorAll('nav [data-t]').forEach(a => { if (a.dataset.t === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -647,7 +660,17 @@ const route = () => {
     $('entete').hidden = $('compteur').hidden = tab !== 'nouveau';
     document.title = (tab === 'nouveau' ? '' : document.querySelector('nav [data-t="' + tab + '"]').firstChild.textContent + ' · ') + baseTitle;
   }
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+};
+let premiere = true;
+const route = () => {
+  const calme = premiere || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash === '#partager';
+  premiere = false;
+  if (calme) { applyRoute(); return; }
+  if (document.startViewTransition) { document.startViewTransition(applyRoute); return; }
+  applyRoute();
+  const cible = $('paysv').hidden ? $('home') : $('paysv');
+  cible.classList.remove('entree'); void cible.offsetWidth; cible.classList.add('entree');
 };
 window.addEventListener('hashchange', route);
 
