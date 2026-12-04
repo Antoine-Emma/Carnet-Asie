@@ -59,6 +59,21 @@ nav .tabs a[data-t=journal]{--tc:var(--t-journal);--tb:var(--b-journal)}
 #journal h2{color:light-dark(#7a5a2c,#e2c48f)}
 #nouveau .newc,#pays .pcard,#journal .post{background:var(--bg)}
 #journal .post{padding:18px;border:1px solid var(--line);border-radius:14px}
+/* Thème complet par onglet */
+:root{--b-nouveau:light-dark(#f5d9c0,#2e1c11);--b-carte:light-dark(#d9e6d5,#16211a);--b-pays:light-dark(#efe3cb,#241b14);--b-journal:light-dark(#ead9b8,#27200f)}
+body[data-tab=nouveau]{--pg:var(--b-nouveau);--card:light-dark(#fbeadb,#3a2417);--line:light-dark(#e6b48d,#5a3a26);--acc:light-dark(#a8521f,#f0a46f);--ft:var(--t-nouveau)}
+body[data-tab=carte]{--pg:var(--b-carte);--card:light-dark(#eef5ec,#1f2c22);--line:light-dark(#aec6a9,#34493a);--acc:light-dark(#46653f,#b9cfb6);--ft:var(--t-carte)}
+body[data-tab=pays]{--pg:var(--b-pays);--card:light-dark(#f8f1e2,#30251c);--line:light-dark(#d8c39c,#4d3d2e);--acc:light-dark(#5b3a2e,#efe3cb);--ft:var(--t-pays)}
+body[data-tab=journal]{--pg:var(--b-journal);--card:light-dark(#f6ecd6,#332a16);--line:light-dark(#cfae74,#5a4a26);--acc:light-dark(#7a5626,#e2c48f);--ft:var(--t-journal)}
+body[data-tab]{background:var(--pg)}
+body[data-tab] main,body[data-tab] #nouveau,body[data-tab] #carte,body[data-tab] #pays,body[data-tab] #journal,body[data-tab] #paysv>.band:not(.pvh){background:var(--pg)}
+body[data-tab] main h2,body[data-tab] #paysv h3{color:var(--acc)}
+body[data-tab] .box h2{color:var(--acc)}
+body[data-tab] .newc,body[data-tab] .pcard,body[data-tab] #journal .post{background:var(--card);border-color:var(--line)}
+body[data-tab] .box,body[data-tab] .card,body[data-tab] .vid,body[data-tab] .facts,body[data-tab] .pfx{border-color:var(--line)}
+body[data-tab] .pcard .pfx,body[data-tab] .facts{background:light-dark(rgb(255 255 255 / .55),rgb(0 0 0 / .2))}
+body[data-tab] footer{background:var(--ft);transition:background-color .4s ease}
+body[data-tab=pays] footer{background:light-dark(#dcc9a4,#efe3cb)}
 section[hidden],header[hidden]{display:none}
 @media(max-width:600px){nav .tabs{width:100%;justify-content:space-between}nav .tabs a{padding:9px 10px 11px;font-size:15px;flex:1;justify-content:center}}
 .odo{background:var(--cel);color:#2b1d16;padding:22px max(5vw,16px)}
