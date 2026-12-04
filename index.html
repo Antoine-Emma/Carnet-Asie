@@ -6,7 +6,7 @@
 <title>Carnet d'Asie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Thai:wght@500;700&family=Noto+Sans+Khmer:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday, a warm travel journal for family and friends
    IDEA a carnet de route: a sea chart of Asia with the planned route and the real one inked over it
@@ -149,6 +149,18 @@ footer p{margin:0 0 8px}
 .num{position:absolute;left:12px;top:12px;min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:#5b3a2e;color:#efe3cb;font:700 16px Rubik,sans-serif;display:grid;place-items:center}
 .pc{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
 .pn2{font:700 24px/1.1 Rubik,sans-serif}
+.loc{font-family:Rubik,'Noto Sans Thai','Noto Sans Khmer','Hiragino Sans','Noto Sans CJK JP','Noto Sans JP','PingFang SC','Microsoft YaHei','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+.pn2 .loc{font-size:20px;font-weight:700;color:light-dark(#d9773a,#efe3cb);margin-left:6px;white-space:nowrap}
+.words{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:2px 0}
+.words i{font-style:normal;font-size:13px;color:var(--mute);margin-right:6px}
+.words .loc{font-size:18px;font-weight:700}
+.words small{color:var(--mute);font-size:13px}
+.pnat{margin:8px 0 0;color:var(--saf)}
+.pnat .loc{font-size:clamp(28px,4vw,40px);font-weight:700}
+.pnat small{display:block;font-size:14px;color:#eadcc8;margin-top:2px}
+.pvh .words{margin-top:14px;color:#fff}
+.pvh .words i,.pvh .words small{color:#d9c7ad}
+
 .pdt{font-size:14px;color:var(--mute);white-space:nowrap}
 .pv2{font-size:15px}
 .pfx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0 4px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:500}
@@ -488,6 +500,21 @@ $('copy').addEventListener('click', async () => { try { await navigator.clipboar
 
 // Itinéraire
 // Petites infos par pays (taux de change de juillet 2026, à titre indicatif)
+// Écritures locales : nom du pays, bonjour et merci (avec la prononciation)
+const LOCAL = {
+  TH: { nom:'ประเทศไทย', pron:'Prathet Thai', ecr:'alphabet thaï', bonjour:['สวัสดี', 'sawatdi'], merci:['ขอบคุณ', 'khop khun'] },
+  KH: { nom:'កម្ពុជា', pron:'Kampuchea', ecr:'alphabet khmer', bonjour:['សួស្តី', 'suosdei'], merci:['អរគុណ', 'arkoun'] },
+  VN: { nom:'Việt Nam', pron:'Viet Nam', ecr:'alphabet latin avec accents (quốc ngữ)', bonjour:['Xin chào', 'sin tchao'], merci:['Cảm ơn', 'kam eun'] },
+  CN: { nom:'中国', pron:'Zhōngguó', ecr:'caractères chinois simplifiés', bonjour:['你好', 'nǐ hǎo'], merci:['谢谢', 'xièxie'] },
+  KR: { nom:'대한민국', pron:'Daehan Minguk', ecr:'alphabet coréen (hangeul)', bonjour:['안녕하세요', 'annyeonghaseyo'], merci:['감사합니다', 'gamsahamnida'] },
+  JP: { nom:'日本', pron:'Nihon', ecr:'kanji et kana', bonjour:['こんにちは', 'konnichiwa'], merci:['ありがとう', 'arigatō'] },
+  TW: { nom:'臺灣', pron:'Táiwān', ecr:'caractères chinois traditionnels', bonjour:['你好', 'nǐ hǎo'], merci:['謝謝', 'xièxie'] },
+  PH: { nom:'Pilipinas', pron:'Pilipinas', ecr:'alphabet latin (filipino)', bonjour:['Kumusta', 'koumousta'], merci:['Salamat', 'salamat'] },
+  ID: { nom:'Indonesia', pron:'Indonesia', ecr:'alphabet latin (indonésien)', bonjour:['Halo', 'halo'], merci:['Terima kasih', 'terima kassi'] }
+};
+const lang = code => ({ TH:'th', KH:'km', VN:'vi', CN:'zh-Hans', KR:'ko', JP:'ja', TW:'zh-Hant', PH:'fil', ID:'id' })[code] || '';
+const loc = (code, t) => '<span class="loc" lang="' + lang(code) + '">' + esc(t) + '</span>';
+const words = code => { const l = LOCAL[code]; return l ? '<span class="words"><span><i>Bonjour</i>' + loc(code, l.bonjour[0]) + ' <small>' + esc(l.bonjour[1]) + '</small></span><span><i>Merci</i>' + loc(code, l.merci[0]) + ' <small>' + esc(l.merci[1]) + '</small></span></span>' : ''; };
 const INFO = {
   TH: { cap:'Bangkok', lang:'Thaï', mon:'Baht · 1 € ≈ 38 THB', dec:'+5 h', meteo:'Très chaud, jusqu’à 38-40 °C : fin de la saison sèche.', gout:'Pad kra pao, riz gluant à la mangue', fact:'Songkran, le nouvel an thaï (13-15 avril), se fête à coups de pistolets à eau dans tout le pays.' },
   KH: { cap:'Phnom Penh', lang:'Khmer', mon:'Riel, et dollar US partout', dec:'+5 h', meteo:'Début de mousson : averses l’après-midi, Angkor tout vert.', gout:'Amok de poisson, poivre de Kampot', fact:'Le temple d’Angkor Vat figure sur le drapeau national.' },
@@ -542,8 +569,9 @@ $('cards').innerHTML = COUNTRIES.map((c, i) => {
   const es = ofC(c.code), m = media(es), f = INFO[c.code] || {};
   const sub = m.v || m.p ? [m.v ? plural(m.v, 'vidéo') : '', m.p ? plural(m.p, 'photo') : ''].filter(Boolean).join(' · ') : 'Photos et vidéos à venir';
   return '<a class="pcard" data-c="' + c.code + '" href="#' + SLUG[c.code] + '"><span class="art">' + visual(c.code) + '<span class="num">' + (c.hors ? 'Test' : i + 1) + '</span></span><span class="pc">' +
-    '<b class="pn2">' + esc(c.pays) + '</b>' + (c.du ? '<span class="pdt">' + esc(c.du) + ' – ' + esc(c.au) + ' · ' + String(c.sem).replace('.', ',') + ' semaines</span>' : '') +
+    '<b class="pn2">' + esc(c.pays) + (LOCAL[c.code] && LOCAL[c.code].nom !== c.pays ? ' ' + loc(c.code, LOCAL[c.code].nom) : '') + '</b>' + (c.du ? '<span class="pdt">' + esc(c.du) + ' – ' + esc(c.au) + ' · ' + String(c.sem).replace('.', ',') + ' semaines</span>' : '') +
     '<span class="pv2">' + esc(c.stops.map(s => s[1]).join(', ')) + '</span>' +
+    words(c.code) +
     (f.cap ? '<span class="pfx"><span><i>Capitale</i>' + esc(f.cap) + '</span><span><i>Langue</i>' + esc(f.lang) + '</span><span><i>Monnaie</i>' + esc(f.mon) + '</span><span><i>Décalage</i>' + esc(f.dec) + '</span></span>' +
       '<span class="pl3"><i>Pendant notre passage</i> ' + esc(f.meteo) + '</span><span class="pl3"><i>À goûter</i> ' + esc(f.gout) + '</span><span class="pl3"><i>Le saviez-vous ?</i> ' + esc(f.fact) + '</span>' : '') +
     '<span class="pgo"><span>' + esc(sub) + '</span><span>Photos et vidéos →</span></span></span></a>';
@@ -565,7 +593,7 @@ const renderCountry = code => {
       (yt.length ? '<h3 class="mh">Sur YouTube</h3><div class="vids">' + yt.join('') + '</div>' : '') + '</section>';
   };
   const prev = COUNTRIES[idx - 1], next = COUNTRIES[idx + 1];
-  $('paysv').innerHTML = '<div class="pvh band"><div class="wrap pvg"><div><a class="back" href="#pays">← Tous les pays</a><h1>' + esc(c.pays) + '</h1>' +
+  $('paysv').innerHTML = '<div class="pvh band"><div class="wrap pvg"><div><a class="back" href="#pays">← Tous les pays</a><h1>' + esc(c.pays) + '</h1>' + (LOCAL[code] ? '<p class="pnat">' + loc(code, LOCAL[code].nom) + ' <small>' + esc(LOCAL[code].pron) + ' · ' + esc(LOCAL[code].ecr) + '</small></p>' + words(code) : '') +
     (c.du ? '<p class="pd">' + esc(c.du) + ' – ' + esc(c.au) + ' · ' + String(c.sem).replace('.', ',') + ' semaines · ' + esc(c.stops.map(s => s[1]).join(', ')) + '</p>' : '') +
     (f.cap ? '<dl class="pf"><div><dt>Capitale</dt><dd>' + esc(f.cap) + '</dd></div><div><dt>Langue</dt><dd>' + esc(f.lang) + '</dd></div><div><dt>Monnaie</dt><dd>' + esc(f.mon) + '</dd></div><div><dt>Décalage</dt><dd>' + esc(f.dec) + '</dd></div></dl>' : '') +
     (cities.length > 1 ? '<div class="jump">' + cities.map(x => '<button type="button" data-to="v-' + x.k + '">' + esc(x.nom) + '</button>').join('') + '</div>' : '') +
