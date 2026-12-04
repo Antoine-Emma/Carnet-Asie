@@ -1,6 +1,10 @@
 {
   "ici": null,
-  "compteur": { "km": 0, "jours": null, "maj": null },
+  "compteur": {
+    "km": 0,
+    "jours": null,
+    "maj": null
+  },
   "lienDirect": null,
   "journal": [
     {
@@ -9,11 +13,33 @@
       "titre": "Test depuis Tours",
       "texte": "Premier essai du site avant le départ : une vidéo filmée à l'Osmo Pocket et quelques photos.",
       "video": "videos/tours-test.mp4",
-      "photos": ["photos/tours-test-1.jpg", "photos/tours-test-2.jpg", "photos/tours-test-3.jpg"],
+      "photos": [
+        "photos/tours-test-1.jpg",
+        "photos/tours-test-2.jpg",
+        "photos/tours-test-3.jpg"
+      ],
+      "youtube": []
+    },
+    {
+      "date": "2026-11-29",
+      "etape": "tours",
+      "titre": "Deuxième essai : ambiance de Noël",
+      "texte": "Test d'envoi depuis le téléphone : une vidéo de l'Osmo Pocket dans le salon décoré et la couronne de l'Avent.",
+      "video": "videos/tours-test-2.mp4",
+      "photos": [
+        {
+          "src": "photos/tours-test-4.jpg",
+          "legende": "La couronne de l'Avent"
+        }
+      ],
       "youtube": []
     }
   ],
   "lieuxHorsItineraire": {
-    "tours": { "nom": "Tours (test)", "pays": "France", "code": "FR" }
+    "tours": {
+      "nom": "Tours (test)",
+      "pays": "France",
+      "code": "FR"
+    }
   }
 }
