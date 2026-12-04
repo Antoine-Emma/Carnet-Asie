@@ -37,6 +37,30 @@ header .hsub{margin:10px 0 0;font:600 clamp(20px,2.4vw,26px)/1.2 Rubik,sans-seri
 .count{justify-self:end;text-align:right}
 .count .n{font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(48px,8vw,96px);line-height:1;color:var(--saf);white-space:nowrap}
 .count .l{color:#eadcc8}
+/* Onglets façon intercalaires de carnet : une couleur de la palette par onglet */
+:root{--t-nouveau:#d9773a;--t-carte:#a3bba0;--t-pays:#efe3cb;--t-journal:#c9a56b;--b-nouveau:light-dark(#f8e8da,#2b1c13);--b-carte:light-dark(#edf3eb,#172019);--b-pays:light-dark(#f5eee7,#221915);--b-journal:light-dark(#f8f1e3,#25200f)}
+nav .wrap{align-items:flex-end;min-height:60px}
+nav b{align-self:center}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+nav .tabs a{display:inline-flex;align-items:center;padding:10px 18px 13px;margin-top:8px;border-radius:12px 12px 0 0;border-top:5px solid var(--tc);color:#efe3cb;opacity:1;text-decoration:none;font-weight:600}
+nav .tabs a:hover,nav .tabs a:focus-visible{background:rgb(255 255 255 / .1);text-decoration:none}
+nav .tabs a[aria-current=page]{background:var(--tb);color:var(--ink)}
+nav .tabs a[data-t=nouveau]{--tc:var(--t-nouveau);--tb:var(--b-nouveau)}
+nav .tabs a[data-t=carte]{--tc:var(--t-carte);--tb:var(--b-carte)}
+nav .tabs a[data-t=pays]{--tc:var(--t-pays);--tb:var(--b-pays)}
+nav .tabs a[data-t=journal]{--tc:var(--t-journal);--tb:var(--b-journal)}
+#nouveau{background:var(--b-nouveau)}
+#carte{background:var(--b-carte)}
+#pays,#paysv>.band:not(.pvh){background:var(--b-pays)}
+#journal{background:var(--b-journal)}
+#nouveau h2{color:light-dark(#a8521f,#f0a46f)}
+#carte .box h2{color:light-dark(#4d6a4a,#b9cfb6)}
+#pays h2{color:light-dark(#5b3a2e,#efe3cb)}
+#journal h2{color:light-dark(#7a5a2c,#e2c48f)}
+#nouveau .newc,#pays .pcard,#journal .post{background:var(--bg)}
+#journal .post{padding:18px;border:1px solid var(--line);border-radius:14px}
+section[hidden],header[hidden]{display:none}
+@media(max-width:600px){nav .tabs{width:100%;justify-content:space-between}nav .tabs a{padding:9px 10px 11px;font-size:15px;flex:1;justify-content:center}}
 .odo{background:var(--cel);color:#2b1d16;padding:22px max(5vw,16px)}
 .odo .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px 40px;align-items:center}
 .meter{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
@@ -257,9 +281,9 @@ footer .wrap{display:grid}
 <body>
 <div class="demo err" id="err" hidden></div>
 <div class="demo" id="demo" hidden>Aperçu avec des exemples : ces entrées ne sont pas réelles.</div>
-<nav><div class="wrap"><b>Carnet d'Asie</b><a href="#nouveau" class="navnew">Nouveau<span class="dot" id="navdot" hidden></span></a><a href="#carte">Carte</a><a href="#pays">Pays</a><a href="#journal">Journal</a></div></nav>
+<nav><div class="wrap"><b>Carnet d'Asie</b><span class="tabs" role="tablist"><a href="#nouveau" class="navnew" data-t="nouveau">Nouveau<span class="dot" id="navdot" hidden></span></a><a href="#carte" data-t="carte">Carte</a><a href="#pays" data-t="pays">Pays</a><a href="#journal" data-t="journal">Journal</a></span></div></nav>
 <div id="home" class="view">
-<header class="band"><div class="wrap">
+<header class="band" id="entete"><div class="wrap">
   <div>
     <h1>Carnet d'Asie</h1>
     <p class="hsub">Antoine et Emma, 2027-2028</p>
@@ -268,7 +292,7 @@ footer .wrap{display:grid}
   <div class="count" id="count"><div class="n" id="cn">J-0</div><div class="l" id="cl">avant le départ, le 31 mars 2027</div></div>
 </div></header>
 
-<section class="odo" aria-label="Compteur du voyage"><div class="wrap">
+<section class="odo" id="compteur" aria-label="Compteur du voyage"><div class="wrap">
   <div class="meter"><div class="dial" id="odoj"></div><div><b>Jours</b><span id="odojl"></span></div></div>
   <div class="meter"><div class="dial" id="odok"></div><div><b>Kilomètres parcourus</b><span id="odokl"></span></div></div>
   <div class="prog"><div class="track"><div class="fill" id="odobar"></div></div><small id="odomaj"></small></div>
@@ -604,21 +628,26 @@ const renderCountry = code => {
 $('paysv').addEventListener('click', e => { const b = e.target.closest('.jump button'); if (b) document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: 'smooth' }); });
 
 const baseTitle = document.title;
+const TABS = ['nouveau', 'carte', 'pays', 'journal'];
 const route = () => {
   const hs = location.hash.slice(1);
   const code = Object.keys(SLUG).find(k => SLUG[k] === hs && COUNTRIES.some(c => c.code === k));
   document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (err) {} });
+  if (hs === 'partager') { document.getElementById('partager').scrollIntoView(); return; }
+  const tab = code ? 'pays' : (TABS.includes(hs) ? hs : (hs === 'itineraire' ? 'pays' : 'nouveau'));
+  document.body.dataset.tab = tab;
+  document.querySelectorAll('nav [data-t]').forEach(a => { if (a.dataset.t === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (code) {
     renderCountry(code);
     $('home').hidden = true; $('paysv').hidden = false;
     document.title = COUNTRIES.find(c => c.code === code).pays + ' · ' + baseTitle;
-    window.scrollTo(0, 0);
   } else {
     $('paysv').hidden = true; $('home').hidden = false; $('paysv').innerHTML = '';
-    document.title = baseTitle;
-    const el = hs && document.getElementById(hs === 'itineraire' ? 'pays' : hs);
-    if (el) el.scrollIntoView();
+    TABS.forEach(t => { $(t).hidden = t !== tab; });
+    $('entete').hidden = $('compteur').hidden = tab !== 'nouveau';
+    document.title = (tab === 'nouveau' ? '' : document.querySelector('nav [data-t="' + tab + '"]').firstChild.textContent + ' · ') + baseTitle;
   }
+  window.scrollTo(0, 0);
 };
 window.addEventListener('hashchange', route);
 
