@@ -1,0 +1,19 @@
+{
+  "ici": null,
+  "compteur": { "km": 0, "jours": null, "maj": null },
+  "lienDirect": null,
+  "journal": [
+    {
+      "date": "2026-11-28",
+      "etape": "tours",
+      "titre": "Test depuis Tours",
+      "texte": "Premier essai du site avant le départ : une vidéo filmée à l'Osmo Pocket et quelques photos.",
+      "video": "videos/tours-test.mp4",
+      "photos": ["photos/tours-test-1.jpg", "photos/tours-test-2.jpg", "photos/tours-test-3.jpg"],
+      "youtube": []
+    }
+  ],
+  "lieuxHorsItineraire": {
+    "tours": { "nom": "Tours (test)", "pays": "France", "code": "FR" }
+  }
+}

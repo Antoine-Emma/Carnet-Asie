@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet d'Asie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a warm travel journal for family and friends
+   IDEA a carnet de route: a sea chart of Asia with the planned route and the real one inked over it
+   PICTURE the map of 10 countries, planned route dashed, travelled route solid, a pulsing "nous sommes ici"
+   COLOUR palette Châtaigne et céladon: châtaigne header and sea, ivoire route countries, céladon prominent (odometer band, other land, section tints, footer), kaki orangé route
+   TYPE Rubik display + Inter text
+   LAYOUT laptop: jade title band with countdown, map 3/5 with sticky panel 2/5, then journal, videos, itinerary; phone: title, map, panel, sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120f);--ink:light-dark(#2b1d16,#f1e7da);--mute:light-dark(#6b5547,#c2ae9c);--jade:#5b3a2e;--jade2:light-dark(#e3ebe0,#222a20);--sea:#462c22;--landx:#a3bba0;--cel:#a3bba0;--saf:#efe3cb;--chili:#d9773a;--line:light-dark(#d2dfce,#36412f);--card:light-dark(#f1f6ef,#1f241c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--jade);color:#fff;padding:0 max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;min-height:54px}
+nav b{font-family:Rubik,sans-serif;font-weight:700;margin-right:auto}
+nav a{text-decoration:none;padding:12px 2px;font-weight:500;opacity:.9}
+nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:5px}
+header{background:var(--jade);color:#fff;padding-top:8px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:end}
+header h1{font-size:clamp(36px,5.4vw,60px);font-weight:800}
+header p{margin:14px 0 0;max-width:60ch;color:#eadcc8}
+header .hsub{margin:10px 0 0;font:600 clamp(20px,2.4vw,26px)/1.2 Rubik,sans-serif;color:var(--saf);max-width:none}
+.count{justify-self:end;text-align:right}
+.count .n{font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(48px,8vw,96px);line-height:1;color:var(--saf);white-space:nowrap}
+.count .l{color:#eadcc8}
+.odo{background:var(--cel);color:#2b1d16;padding:22px max(5vw,16px)}
+.odo .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px 40px;align-items:center}
+.meter{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.meter b{display:block;font:600 17px Rubik,sans-serif}
+.meter span{font-size:14px;color:#3d4a3a}
+.dial{display:flex;gap:4px}
+.dial span{display:grid;place-items:center;width:clamp(34px,4vw,44px);height:clamp(48px,5.4vw,60px);border-radius:6px;background:linear-gradient(#231710,#3a291f 50%,#231710);color:var(--saf);font:700 clamp(26px,3vw,34px) Rubik,sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .12)}
+#odok span{background:var(--chili);color:var(--jade);box-shadow:none}
+.prog{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.track{flex:1 1 240px;height:8px;border-radius:99px;background:rgb(43 29 22 / .15);overflow:hidden}
+.fill{height:100%;width:0;background:var(--jade);border-radius:99px}
+.prog small{color:#3d4a3a;font-size:13px}
+.carte{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.map{background:var(--sea);border-radius:14px;overflow:hidden;position:relative}
+.map svg{display:block;width:100%;height:auto}
+.map .msg{position:absolute;inset:0;display:grid;place-items:center;color:#eadcc8}
+.land{fill:var(--landx)}
+.ctry{fill:var(--saf);stroke:#b9a37e;stroke-width:.8;transition:fill .2s}
+.ctry.on{fill:#fbf4e6}
+.plan{fill:none;stroke:#fff;stroke-width:2.4;stroke-dasharray:7 7;opacity:.75}
+.real{fill:none;stroke:var(--chili);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.stop{fill:#fff;stroke:var(--sea);stroke-width:1.6}
+.stop.done{fill:var(--chili);stroke:#fff}
+.lbl{font:600 21px Rubik,sans-serif;fill:#2b1d16;paint-order:stroke;stroke:#f7ecd6;stroke-width:5px;text-anchor:middle}
+.here{fill:var(--chili);stroke:#fff;stroke-width:3}
+.pulse{fill:none;stroke:var(--chili);stroke-width:3;transform-box:fill-box;transform-origin:center;animation:p 2s ease-out infinite}
+@keyframes p{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px dashed var(--mute);vertical-align:middle;margin-right:6px}
+.legend i.r{border-top:4px solid var(--chili)}
+.panel{position:sticky;top:74px;display:grid;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.box h2{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);letter-spacing:0;margin-bottom:8px}
+.where{font-family:Rubik,sans-serif;font-weight:700;font-size:clamp(28px,3.2vw,38px);line-height:1.05}
+.where small{display:block;font:500 16px Inter,sans-serif;color:var(--mute);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stats div{font-size:14px;color:var(--mute)}
+.stats b{display:block;font:700 28px Rubik,sans-serif;color:var(--ink);white-space:nowrap}
+.sec h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:8px}
+.sec .sub{color:var(--mute);margin:0 0 24px;max-width:65ch}
+.alt{background:var(--jade2)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;color:var(--mute);max-width:720px}
+.empty b{color:var(--ink);font-family:Rubik,sans-serif;font-size:20px;display:block;margin-bottom:6px}
+.feed{display:grid;gap:18px;max-width:820px}
+.post{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;border-top:1px solid var(--line);padding-top:18px}
+.post time{font:700 15px Rubik,sans-serif;color:var(--chili);white-space:nowrap}
+.post .pl{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.post h3{font-size:22px;margin-bottom:6px}
+.post p{margin:0 0 10px}
+.reel{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.reel figure{margin:0}
+.reel video,.clip video{display:block;width:100%;height:auto;max-height:min(70vh,560px);background:#231710;border-radius:14px}
+.reel{align-items:start}
+.reel figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.reel figcaption b{display:block;font:600 17px Rubik,sans-serif;color:var(--ink)}
+.post.hasclip{grid-template-columns:110px minmax(0,1fr) 240px}
+.ring{fill:none;stroke:#fff;stroke-width:2.5}
+.yt{font-size:22px;margin:36px 0 14px}
+.filter{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:-8px 0 24px}
+.filter[hidden]{display:none}
+.filter label{font-weight:600;font-size:15px}
+.filter select{font:16px Inter,sans-serif;min-height:44px;padding:8px 40px 8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b5547' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);appearance:none;max-width:100%}
+.filter select:focus-visible{outline:3px solid var(--chili);outline-offset:2px}
+.album{display:inline-block;margin-top:12px}
+.nh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px;margin-bottom:22px}
+.nh .sub{margin:0}
+.nside{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.clock{display:flex;flex-direction:column;padding:8px 16px;border-radius:12px;background:var(--jade);color:#fff;min-width:200px}
+.clock span{font:700 26px/1.1 Rubik,sans-serif;color:var(--saf);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock small{font-size:13px;color:#eadcc8}
+.err{background:#b3261e;color:#fff}
+.wa[hidden]{display:none}
+#direct{background:var(--jade);color:#efe3cb}
+.wa{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:99px;background:var(--chili);color:#2b1d16;font-weight:600;text-decoration:none}
+.wa:hover,.wa:focus-visible{background:#c7682f;outline:none}
+.newsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.newc{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.newc:hover,.newc:focus-visible{border-color:var(--chili);outline:none}
+.nimg{position:relative;display:block;aspect-ratio:16/10;background:var(--cel)}
+.nimg img,.nimg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.badge{position:absolute;left:12px;top:12px;padding:4px 12px;border-radius:99px;background:var(--chili);color:#2b1d16;font:700 14px Rubik,sans-serif}
+.ntx{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px}
+.ntx small{color:var(--mute);font-size:14px}
+.ntx b{font:700 20px/1.15 Rubik,sans-serif}
+.ntx span{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ntx em{font-style:normal;font-weight:600;color:var(--chili);font-size:14px;margin-top:4px}
+.navnew{position:relative}
+.dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--chili);color:#2b1d16;font:700 12px Inter,sans-serif;vertical-align:2px}
+.dot[hidden]{display:none}
+.tz{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.fgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 32px;align-items:center}
+.qr{width:150px;padding:8px;background:#fff;border-radius:12px}
+.qr svg{display:block;width:100%;height:auto}
+footer h2{font-size:24px;margin-bottom:6px}
+footer p{margin:0 0 8px}
+.url{font-weight:600;overflow-wrap:anywhere}
+.copy{min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid #2b1d16;background:transparent;color:#2b1d16;font:600 15px Inter,sans-serif;cursor:pointer}
+.copy:hover,.copy:focus-visible{background:#2b1d16;color:#efe3cb}
+.copied{margin-left:12px;font-weight:600}
+.fmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 30px;padding-top:16px;border-top:1px solid rgb(43 29 22 / .2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.pcard:hover,.pcard:focus-visible{border-color:var(--chili);outline:none}
+.pcard:focus-visible{box-shadow:0 0 0 3px var(--chili)}
+.art{position:relative;display:block;aspect-ratio:16/9;background:#efe3cb}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.part{position:relative}
+.num{position:absolute;left:12px;top:12px;min-width:34px;height:34px;padding:0 10px;border-radius:99px;background:#5b3a2e;color:#efe3cb;font:700 16px Rubik,sans-serif;display:grid;place-items:center}
+.pc{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
+.pn2{font:700 24px/1.1 Rubik,sans-serif}
+.pdt{font-size:14px;color:var(--mute);white-space:nowrap}
+.pv2{font-size:15px}
+.pfx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:8px 0 4px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:500}
+.pfx i,.pl3 i{display:block;font-style:normal;font-size:13px;font-weight:400;color:var(--mute)}
+.pl3{font-size:15px}
+.pl3 i{display:inline;font-weight:600;color:light-dark(#5b3a2e,#efe3cb);font-size:15px}
+.pgo{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:14px;color:var(--mute)}
+.pgo span:last-child{font-weight:600;color:var(--chili)}
+.pvg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center}
+.part{border-radius:16px;overflow:hidden;aspect-ratio:16/9}
+.part svg{display:block;width:100%;height:100%}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 16px 10px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none;min-height:92px}
+.card:hover,.card:focus-visible{border-color:var(--chili);outline:none}
+.card:focus-visible{box-shadow:0 0 0 3px var(--chili)}
+.card .cv{width:72px;height:72px;border-radius:10px;overflow:hidden;background:var(--cel);display:grid;place-items:center}
+.card .cv img{width:100%;height:100%;object-fit:cover}
+.card .cn{font:800 28px Rubik,sans-serif;color:#5b3a2e}
+.card.full .cv{background:var(--jade)}
+.card b{display:block;font:700 19px Rubik,sans-serif}
+.card small{font-size:14px;color:var(--mute)}
+.card .go{font-size:22px;color:var(--chili)}
+.pl2{display:inline-block;margin-top:12px}
+.pvh{background:var(--jade);color:#fff}
+.pvh h1{font-size:clamp(40px,6vw,64px);font-weight:800;margin-top:14px}
+.back{color:#efe3cb;text-decoration:none;font-weight:600;display:inline-block;padding:10px 0}
+.back:hover,.back:focus-visible{text-decoration:underline}
+.pd{color:#eadcc8;margin:12px 0 0;max-width:70ch}
+.pf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px;margin:22px 0 0;max-width:900px}
+.pf dt{font-size:13px;color:#d9c7ad}
+.pf dd{margin:0;font-weight:500;color:#fff}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.jump button{min-height:40px;padding:6px 16px;border-radius:99px;border:1px solid rgb(239 227 203 / .45);background:transparent;color:#efe3cb;font:500 15px Inter,sans-serif;cursor:pointer}
+.jump button:hover,.jump button:focus-visible{background:var(--cel);color:#2b1d16;border-color:var(--cel)}
+.cty{padding:28px 0 36px;border-top:1px solid var(--line)}
+.cty:first-child{border-top:0;padding-top:0}
+.ch{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:14px}
+.ch h2{font-size:clamp(28px,3.4vw,40px)}
+.ch span{color:var(--mute);font-size:15px}
+.note{max-width:70ch;margin-bottom:16px}
+.note b{font-family:Rubik,sans-serif}
+.mh{font-size:20px;margin:22px 0 12px}
+.cty .reel{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin-top:8px}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.pn a{font:600 17px Rubik,sans-serif;color:var(--chili);text-decoration:none;padding:10px 0}
+.pn a:hover{text-decoration:underline}
+.ctry{cursor:pointer}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ph button{position:relative;padding:0;border:0;background:var(--line);cursor:zoom-in;border-radius:10px;overflow:hidden;aspect-ratio:1}
+.ph button:focus-visible{outline:3px solid var(--chili);outline-offset:2px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .more{position:absolute;inset:0;display:grid;place-items:center;background:rgb(43 29 22 / .55);color:#fff;font:700 22px Rubik,sans-serif}
+.ph.mini{grid-template-columns:repeat(4,minmax(0,1fr));max-width:440px;margin-top:12px}
+.city{margin-bottom:32px}
+.city h3{font-size:22px;margin-bottom:12px}
+.city h3 small{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:10px;letter-spacing:0}
+.lb{position:fixed;inset:0;z-index:20;background:rgb(23 18 15 / .97);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:16px}
+.lb[hidden]{display:none}
+.lbw{display:grid;place-items:center;min-height:0}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb .bar{display:flex;gap:10px;align-items:center;justify-content:center;color:#efe3cb;padding-top:12px;font-size:15px;text-align:center}
+.lb .bar span{flex:0 1 auto}
+.lb button{width:44px;height:44px;flex:none;border-radius:99px;border:1px solid rgb(239 227 203 / .4);background:transparent;color:#efe3cb;font:500 22px Inter,sans-serif;cursor:pointer}
+.lb button:hover,.lb button:focus-visible{background:rgb(239 227 203 / .15)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.vid{display:grid;grid-template-rows:auto 1fr;text-decoration:none;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.vid:hover,.vid:focus-visible{border-color:var(--chili)}
+.vid .th{aspect-ratio:16/9;background:var(--jade);display:grid;place-items:center;position:relative}
+.vid .th svg{width:64px;height:64px}
+.vid .th span{position:absolute;left:12px;bottom:10px;color:#fff;font:600 13px Inter,sans-serif;background:rgb(0 0 0 / .35);padding:2px 8px;border-radius:99px}
+.vid .tx{padding:14px 16px}
+.vid .tx b{display:block;font:600 17px Rubik,sans-serif;margin-bottom:4px}
+.vid .tx small{color:var(--mute)}
+.chip{display:inline-flex;gap:6px;align-items:center;text-decoration:none;font-size:14px;font-weight:600;color:var(--chili)}
+.trip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.trip li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line);cursor:default;outline-offset:4px;border-radius:4px}
+.trip li:hover h3,.trip li:focus h3{color:var(--chili)}
+.trip .no{font:800 22px Rubik,sans-serif;color:light-dark(#5b3a2e,#efe3cb);line-height:1.2}
+.trip h3{font-size:22px}
+.trip .d{font-size:14px;color:var(--mute);margin:4px 0 6px;white-space:nowrap}
+.trip .s{font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:14px 0 10px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:0;font-size:15px;font-weight:500}
+.more2{margin:6px 0 0;font-size:15px}
+.more2 b{font-weight:600;color:light-dark(#5b3a2e,#efe3cb);margin-right:4px}
+.demo{background:var(--saf);color:#2b1d00;text-align:center;padding:8px 16px;font-weight:600}
+footer{background:var(--cel);color:#2b1d16;font-size:14px}
+footer .wrap{display:grid}
+@media(max-width:900px){.odo .wrap{grid-template-columns:minmax(0,1fr)}.carte{grid-template-columns:minmax(0,1fr)}.panel{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.pvg{grid-template-columns:minmax(0,1fr)}.part{max-width:520px}}
+@media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}.qr{width:140px}.clock{min-width:0;flex:1 1 100%}.pf{grid-template-columns:repeat(2,minmax(0,1fr))}.cty .reel{grid-template-columns:minmax(0,1fr)}.post.hasclip{grid-template-columns:minmax(0,1fr)}.clip{max-width:100%}.lbl{font-size:46px;stroke-width:9px}.lbl.sm{display:none}.stop{r:9px}nav b{display:none}header .wrap{grid-template-columns:minmax(0,1fr)}.count{justify-self:start;text-align:left}.panel{grid-template-columns:minmax(0,1fr)}.trip{grid-template-columns:minmax(0,1fr)}.post{grid-template-columns:minmax(0,1fr);gap:6px}nav a{padding:8px 2px}nav .wrap{gap:2px 16px}}
+</style>
+</head>
+<body>
+<div class="demo err" id="err" hidden></div>
+<div class="demo" id="demo" hidden>Aperçu avec des exemples : ces entrées ne sont pas réelles.</div>
+<nav><div class="wrap"><b>Carnet d'Asie</b><a href="#nouveau" class="navnew">Nouveau<span class="dot" id="navdot" hidden></span></a><a href="#carte">Carte</a><a href="#pays">Pays</a><a href="#journal">Journal</a></div></nav>
+<div id="home" class="view">
+<header class="band"><div class="wrap">
+  <div>
+    <h1>Carnet d'Asie</h1>
+    <p class="hsub">Antoine et Emma, 2027-2028</p>
+    <p>De Bangkok à Bali, en passant par la Chine, la Corée et le Japon. Suivez-nous ici : où nous sommes, ce que nous voyons, et une vidéo par ville.</p>
+  </div>
+  <div class="count" id="count"><div class="n" id="cn">J-0</div><div class="l" id="cl">avant le départ, le 31 mars 2027</div></div>
+</div></header>
+
+<section class="odo" aria-label="Compteur du voyage"><div class="wrap">
+  <div class="meter"><div class="dial" id="odoj"></div><div><b>Jours</b><span id="odojl"></span></div></div>
+  <div class="meter"><div class="dial" id="odok"></div><div><b>Kilomètres parcourus</b><span id="odokl"></span></div></div>
+  <div class="prog"><div class="track"><div class="fill" id="odobar"></div></div><small id="odomaj"></small></div>
+</div></section>
+
+<section class="band sec alt" id="nouveau"><div class="wrap">
+  <div class="nh">
+    <div><h2>Quoi de neuf ?</h2><p class="sub" id="lastnews">Les dernières nouvelles d'Antoine et Emma.</p></div>
+    <div class="nside"><div class="clock" id="clock" aria-live="off"><span id="clk">--:--</span><small id="clkl">chez nous</small></div>
+    <a class="wa" id="direct" href="#" target="_blank" rel="noopener" hidden>Suivre en direct</a><a class="wa" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Partager sur WhatsApp</a></div>
+  </div>
+  <div id="news"></div>
+</div></section>
+
+<section class="band" id="carte"><div class="wrap carte">
+  <div>
+    <div class="map" id="map"><svg id="svg" viewBox="0 0 1000 1258" role="img" aria-label="Carte de l'Asie avec l'itinéraire du voyage"></svg><div class="msg" id="mapmsg">Chargement de la carte…</div></div>
+    <div class="legend"><span><i></i>Itinéraire prévu</span><span><i class="r"></i>Déjà parcouru</span><span>Cercle autour d'une étape : sa vidéo est en ligne</span><span>Pays couleur ivoire : sur notre route</span></div>
+  </div>
+  <aside class="panel">
+    <div class="box"><h2>Où sommes-nous ?</h2><div class="where" id="where">À Tours<small>On prépare les sacs.</small></div><p class="tz" id="tz"></p></div>
+    <div class="box"><h2 id="nexth">Premier arrêt</h2><div class="where" id="next">Bangkok<small>Thaïlande</small></div></div>
+    <div class="box stats" id="stats"></div>
+  </aside>
+</div></section>
+
+
+
+<section class="band sec alt" id="pays"><div class="wrap">
+  <h2>Nos pays</h2>
+  <p class="sub">Neuf pays d'avril 2027 à avril 2028. Cliquez sur un pays pour voir ses vidéos et ses photos, ville par ville. Décalage horaire par rapport à la France, taux de change indicatifs (juillet 2026).</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band sec" id="journal"><div class="wrap">
+  <h2>Le journal</h2>
+  <p class="sub">Les nouvelles d'Antoine et Emma, étape par étape, de la plus récente à la plus ancienne.</p>
+  <div id="feed"></div>
+</div></section>
+
+</div>
+<div id="paysv" class="view" hidden></div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo agrandie"><div class="lbw"><img id="lbimg" alt=""></div><div class="bar"><button type="button" id="lbp" aria-label="Photo précédente">‹</button><span id="lbcap"></span><button type="button" id="lbn" aria-label="Photo suivante">›</button><button type="button" id="lbx" aria-label="Fermer">✕</button></div></div>
+
+<footer class="band" id="partager"><div class="wrap fgrid">
+  <div class="qr" id="qrbox"></div>
+  <div><h2>Partager le site</h2><p>Scannez ce code avec l'appareil photo d'un téléphone, ou envoyez le lien :</p><p class="url" id="siteurl"></p><button type="button" class="copy" id="copy">Copier le lien</button><span class="copied" id="copied" hidden>Lien copié</span></div>
+  <div class="fmeta"><span>Carnet d'Asie · Antoine et Emma, 2027-2028</span><span>Retour prévu le 1er avril 2028</span></div>
+</div></footer>
+
+<script src="qrcode.js"></script>
+<script>
+// Le contenu du voyage (étapes, compteur, position) est dans le fichier donnees.json : c'est le seul fichier à modifier pendant le voyage.
+const boot = D => {
+const DEPART = '2027-03-31';
+const RETOUR = '2028-04-01';
+let ICI = D.ici || null;
+const COMPTEUR = Object.assign({ km: 0, jours: null, maj: null }, D.compteur || {});
+let JOURNAL = (Array.isArray(D.journal) ? D.journal : []).map(e => ({ ...e, stop: e.etape ?? e.stop, clip: e.video ?? e.clip, videos: e.youtube ?? e.videos ?? [], publie: e.publie }));
+const HORS = D.lieuxHorsItineraire || {};
+const DIRECT = typeof D.lienDirect === 'string' && /^https:\/\//.test(D.lienDirect) ? D.lienDirect : null;
+
+const PLAN = [
+  { code:'TH', pays:'Thaïlande', du:'1er avril', au:'2 mai 2027', sem:4.5, stops:[['bangkok','Bangkok'],['ayutthaya','Ayutthaya'],['kohtao','Koh Tao'],['kohphangan','Koh Phangan']] },
+  { code:'KH', pays:'Cambodge', du:'3 mai', au:'13 juin 2027', sem:6, stops:[['siemreap','Siem Reap et Angkor'],['battambang','Battambang'],['phnompenh','Phnom Penh'],['kohrong','Koh Rong'],['kampot','Kampot'],['kep','Kep']] },
+  { code:'VN', pays:'Vietnam', du:'14 juin', au:'22 août 2027', sem:10, stops:[['cantho','Cần Thơ'],['hcmv','Hô Chi Minh-Ville'],['hoian','Hoi An'],['hue','Huế'],['lanha','Baie de Lan Ha'],['hanoi','Hanoï'],['ninhbinh','Ninh Binh'],['babe','Lac Ba Be'],['caobang','Cao Bang'],['hagiang','Ha Giang'],['sapa','Sapa']] },
+  { code:'CN', pays:'Chine', du:'23 août', au:'19 sept. 2027', sem:4, stops:[['shanghai','Shanghai'],['zhangjiajie','Zhangjiajie'],['chongqing','Chongqing'],['chengdu','Chengdu'],['xian',"Xi'an"],['pekin','Pékin']] },
+  { code:'KR', pays:'Corée du Sud', du:'20 sept.', au:'17 oct. 2027', sem:4, stops:[['seoul','Séoul'],['gyeongju','Gyeongju'],['busan','Busan']] },
+  { code:'JP', pays:'Japon', du:'18 oct.', au:'28 nov. 2027', sem:6, stops:[['tokyo','Tokyo'],['nikko','Nikko'],['hakone','Hakone'],['hiroshima','Hiroshima'],['kyoto','Kyoto'],['osaka','Osaka']] },
+  { code:'TW', pays:'Taïwan', du:'29 nov.', au:'26 déc. 2027', sem:4, stops:[['taipei','Taipei'],['hualien','Hualien'],['taitung','Taitung'],['tainan','Tainan'],['sunmoonlake','Sun Moon Lake']] },
+  { code:'PH', pays:'Philippines', du:'27 déc. 2027', au:'23 janv. 2028', sem:4, stops:[['puertoprincesa','Puerto Princesa'],['elnido','El Nido'],['coron','Coron']] },
+  { code:'ID', pays:'Indonésie', du:'5 févr.', au:'1er avr. 2028', sem:8, stops:[['yogyakarta','Yogyakarta'],['bromo','Bromo et Ijen'],['ubud','Bali'],['labuanbajo','Labuan Bajo et Komodo'],['bajawa','Bajawa'],['ende','Ende et Kelimutu']] }
+];
+const LBL = { TH:'Thaïlande', KH:'Cambodge', VN:'Vietnam', CN:'Chine', KR:'Corée', JP:'Japon', TW:'Taïwan', PH:'Philippines', ID:'Indonésie' };
+const STOPS = {};
+PLAN.forEach(p => p.stops.forEach(([k, n]) => { STOPS[k] = { nom:n, pays:p.pays, code:p.code }; }));
+Object.assign(STOPS, HORS);
+
+const DEMO = [
+  { date:'2027-04-02', stop:'bangkok', titre:'Premiers jours à Bangkok', texte:'Décalage horaire digéré au Wat Pho, puis pad thaï au bord du fleuve.', videos:[{ titre:'Bangkok en tuk-tuk', url:'https://www.youtube.com/' }] },
+  { date:'2027-04-05', stop:'ayutthaya', titre:'Ayutthaya à vélo', texte:'Les ruines au coucher du soleil, et quarante degrés à l’ombre.', videos:[{ titre:'Coucher de soleil au Wat Chaiwatthanaram', url:'https://www.youtube.com/' }] },
+  { date:'2027-04-09', stop:'kohtao', titre:'Koh Tao : on apprend à plonger', texte:'Premier jour du cours PADI. Des poissons partout.', album:'https://photos.google.com/', videos:[] }
+];
+const demo = location.hash === '#apercu';
+if (demo) { JOURNAL = DEMO; ICI = 'kohtao'; Object.assign(COMPTEUR, { km: 1240, jours: 10, maj: '2027-04-09' }); document.getElementById('demo').hidden = false; }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day:'numeric', month:'short', year:'numeric' });
+const okPhoto = p => /^photos\/[a-z0-9-]+\.(jpe?g|png|webp)$/.test(p || '');
+const photosOf = e => (e.photos || []).map(p => typeof p === 'string' ? { src: p, leg: '' } : { src: p && p.src, leg: (p && p.legende) || '' }).filter(p => okPhoto(p.src));
+const okClip = c => /^videos\/[a-z0-9-]+\.mp4$/.test(c || '');
+const player = (c, label) => '<video src="' + esc(c) + '" controls playsinline preload="metadata" aria-label="' + esc(label) + '"></video>';
+const okUrl = u => /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(u || '');
+const day = 864e5;
+const today = new Date(); today.setHours(12, 0, 0, 0);
+const dDep = new Date(DEPART + 'T12:00:00'), dRet = new Date(RETOUR + 'T12:00:00');
+const order = PLAN.flatMap(p => p.stops.map(s => s[0]));
+const entries = JOURNAL.filter(e => STOPS[e.stop]).sort((a, b) => a.date.localeCompare(b.date));
+
+// Compte à rebours
+const toGo = Math.round((dDep - today) / day);
+if (demo || toGo <= 0) {
+  const n = Math.min(Math.round((today - dDep) / day) + 1, Math.round((dRet - dDep) / day) + 1);
+  // Après le départ, c'est le compteur sous l'en-tête qui affiche les jours.
+  if (today > dRet && !demo) { $('cn').textContent = 'Rentrés'; $('cl').textContent = 'le 1er avril 2028'; } else $('count').hidden = true;
+} else {
+  $('cn').textContent = 'J-' + toGo;
+  $('cl').textContent = 'avant le départ, le 31 mars 2027';
+}
+
+// Où sommes-nous / prochaine étape
+const here = ICI && STOPS[ICI];
+if (here) {
+  const last = [...entries].reverse().find(e => e.stop === ICI);
+  $('where').innerHTML = esc(here.nom) + '<small>' + esc(here.pays) + (last ? ', depuis le ' + esc(fmt(last.date)) : '') + '</small>';
+  const nk = order[order.indexOf(ICI) + 1];
+  $('nexth').textContent = 'Prochaine étape';
+  $('next').innerHTML = nk ? esc(STOPS[nk].nom) + '<small>' + esc(STOPS[nk].pays) + '</small>' : 'Retour en France<small>1er avril 2028</small>';
+}
+
+// Compteur de jours et de kilomètres
+{
+  const total = Math.round((dRet - dDep) / day) + 1;
+  const auto = today < dDep ? 0 : Math.min(Math.round((today - dDep) / day) + 1, total);
+  const j = Math.max(0, Math.min(total, Number.isFinite(COMPTEUR.jours) ? Math.round(COMPTEUR.jours) : auto));
+  const km = Math.max(0, Math.round(Number(COMPTEUR.km) || 0));
+  const digits = (n, w) => String(n).padStart(w, '0').split('').map(d => '<span>' + d + '</span>').join('');
+  $('odoj').innerHTML = digits(j, 3);
+  $('odok').innerHTML = digits(km, Math.max(5, String(km).length));
+  $('odoj').setAttribute('aria-label', j + ' jours');
+  $('odok').setAttribute('aria-label', km.toLocaleString('fr-FR') + ' kilomètres');
+  $('odojl').textContent = 'sur ' + total + ' jours de voyage';
+  $('odokl').textContent = km ? 'soit ' + (km / 40075 * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' % du tour de la Terre' : 'Le compteur démarre le 31 mars 2027.';
+  $('odobar').style.width = (j / total * 100) + '%';
+  $('odomaj').textContent = COMPTEUR.maj ? 'Compteur mis à jour le ' + fmt(COMPTEUR.maj) : '';
+}
+
+// Chiffres
+const visited = [...new Set(entries.map(e => e.stop))].filter(k => !HORS[k]);
+const pays = new Set(visited.map(k => STOPS[k].code));
+const nv = entries.reduce((n, e) => n + (okClip(e.clip) ? 1 : 0) + (e.videos || []).filter(v => okUrl(v.url)).length, 0);
+const np = entries.reduce((n, e) => n + photosOf(e).length, 0);
+$('stats').innerHTML = [[pays.size + ' / 9', 'pays visités'], [visited.length + ' / ' + order.length, 'étapes'], [np, 'photos'], [nv, 'vidéos']]
+  .map(([b, l]) => '<div><b>' + esc(b) + '</b>' + esc(l) + '</div>').join('');
+
+// Photos : une liste commune pour la visionneuse
+const ALLP = [];
+const photoIdx = new Map();
+[...entries].reverse().forEach(e => { photosOf(e).forEach((p, i) => { photoIdx.set(e.date + e.stop + i, ALLP.length); ALLP.push({ ...p, ville: STOPS[e.stop].nom, date: e.date }); }); });
+const thumb = (e, p, i, extra) => '<button type="button" data-i="' + photoIdx.get(e.date + e.stop + i) + '" aria-label="Agrandir la photo' + (p.leg ? ' : ' + esc(p.leg) : '') + '"><img src="' + esc(p.src) + '" alt="' + esc(p.leg || 'Photo de ' + STOPS[e.stop].nom) + '" loading="lazy">' + (extra ? '<span class="more">+' + extra + '</span>' : '') + '</button>';
+
+// Journal
+const play = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#d9773a"/><path d="M26 20l18 12-18 12z" fill="#fff"/></svg>';
+$('feed').innerHTML = entries.length ? '<div class="feed">' + [...entries].reverse().map(e => {
+  const s = STOPS[e.stop];
+  const v = (e.videos || []).filter(x => okUrl(x.url)).map(x => '<a class="chip" href="' + esc(x.url) + '" target="_blank" rel="noopener">▶ ' + esc(x.titre) + '</a>').join(' ');
+  const c = okClip(e.clip) ? '<div class="clip">' + player(e.clip, 'Vidéo de ' + s.nom) + '</div>' : '';
+  const ps = photosOf(e);
+  const strip = ps.length ? '<div class="ph mini">' + ps.slice(0, 4).map((p, i) => thumb(e, p, i, i === 3 && ps.length > 4 ? ps.length - 4 : 0)).join('') + '</div>' : '';
+  const lk = '<a class="chip pl2" href="#' + ({ TH:'thailande', KH:'cambodge', VN:'vietnam', CN:'chine', KR:'coree', JP:'japon', TW:'taiwan', PH:'philippines', ID:'indonesie', FR:'france' })[s.code] + '">Photos et vidéos : ' + esc(s.pays) + ' →</a>';
+  return '<article class="post' + (c ? ' hasclip' : '') + '"><div><time datetime="' + esc(e.date) + '">' + esc(fmt(e.date)) + '</time><span class="pl">' + esc(s.nom) + ', ' + esc(s.pays) + '</span></div><div><h3>' + esc(e.titre) + '</h3><p>' + esc(e.texte) + '</p>' + v + strip + lk + '</div>' + c + '</article>';
+}).join('') + '</div>'
+  : '<div class="empty"><b>Le journal commence le 31 mars 2027.</b>Dès notre arrivée à Bangkok, nos nouvelles apparaîtront ici, avec la date et le lieu de chaque étape.</div>';
+
+const okAlbum = u => /^https:\/\/[^\s"'<>]+$/.test(u || '');
+
+// Adresse publique du site (pour le partage)
+const SITE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+
+// Fuseau horaire de chaque étape
+const TZ = { TH:'Asia/Bangkok', KH:'Asia/Phnom_Penh', VN:'Asia/Ho_Chi_Minh', CN:'Asia/Shanghai', KR:'Asia/Seoul', JP:'Asia/Tokyo', TW:'Asia/Taipei', PH:'Asia/Manila', ID:'Asia/Jakarta', FR:'Europe/Paris' };
+const TZ_STOP = { ubud:'Asia/Makassar', labuanbajo:'Asia/Makassar', bajawa:'Asia/Makassar', ende:'Asia/Makassar' };
+const zoneOf = k => k && STOPS[k] ? (TZ_STOP[k] || TZ[STOPS[k].code] || 'Europe/Paris') : 'Europe/Paris';
+const zmin = (tz, d) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(d).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) / 60000; };
+const tickClock = () => {
+  const tz = zoneOf(ICI), now = new Date();
+  let t = '--:--', diff = 0;
+  try { t = new Intl.DateTimeFormat('fr-FR', { timeZone: tz, hour:'2-digit', minute:'2-digit' }).format(now).replace(':', ' h ').replace(/^0(?=\d)/, ''); diff = (zmin(tz, now) - zmin('Europe/Paris', now)) / 60; } catch (err) {}
+  const ds = diff === 0 ? 'même heure qu’en France' : (diff > 0 ? '+' : '−') + Math.abs(diff).toLocaleString('fr-FR') + ' h par rapport à la France';
+  const lieu = here ? here.nom : 'Tours';
+  $('clk').textContent = t;
+  $('clkl').textContent = 'chez nous, à ' + lieu + ' · ' + ds;
+  $('tz').textContent = 'Il est ' + t + ' chez nous (' + ds + ').';
+};
+tickClock();
+setInterval(tickClock, 30000);
+
+// Quoi de neuf ? Les dernières étapes, avec un repère « Nouveau » depuis la dernière visite de chaque personne (gardée sur son appareil)
+{
+  const plur = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  let prev = null;
+  try { prev = localStorage.getItem('derniereVisite'); localStorage.setItem('derniereVisite', new Date().toISOString().slice(0, 10)); } catch (err) {}
+  const latest = [...entries].reverse();
+  const isNew = e => prev && (e.publie || e.date) > prev;
+  const nNew = latest.filter(isNew).length;
+  if (nNew) { $('navdot').hidden = false; $('navdot').textContent = nNew; }
+  if (latest.length) $('lastnews').textContent = 'Dernières nouvelles le ' + fmt(latest[0].publie || latest[0].date) + (nNew ? ' · ' + plur(nNew, 'nouveauté') + ' depuis votre dernière visite' : '') + '.';
+  else $('lastnews').textContent = 'Les premières nouvelles arriveront de Bangkok, début avril 2027.';
+  const slug = { TH:'thailande', KH:'cambodge', VN:'vietnam', CN:'chine', KR:'coree', JP:'japon', TW:'taiwan', PH:'philippines', ID:'indonesie', FR:'france' };
+  $('news').innerHTML = latest.length ? '<div class="newsl">' + latest.slice(0, 3).map(e => {
+    const s = STOPS[e.stop], ph = photosOf(e), m = [okClip(e.clip) ? '1 vidéo' : '', ph.length ? plur(ph.length, 'photo') : ''].filter(Boolean).join(' · ');
+    const pic = ph[0] ? '<img src="' + esc(ph[0].src) + '" alt="" loading="lazy">' : (okClip(e.clip) ? '<video src="' + esc(e.clip) + '#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>' : '');
+    return '<a class="newc" href="#' + slug[s.code] + '"><span class="nimg">' + pic + (isNew(e) ? '<span class="badge">Nouveau</span>' : '') + '</span><span class="ntx"><small>' + esc(fmt(e.date)) + ' · ' + esc(s.nom) + '</small><b>' + esc(e.titre) + '</b><span>' + esc(e.texte) + '</span>' + (m ? '<em>' + esc(m) + ' →</em>' : '') + '</span></a>';
+  }).join('') + '</div>' + (latest.length > 3 ? '<a class="chip pl2" href="#journal">Tout le journal ↓</a>' : '')
+    : '<div class="empty"><b>Rien de neuf pour l’instant.</b>Les premières nouvelles arriveront de Bangkok, début avril 2027.</div>';
+  const msg = latest.length ? 'Nouvelles d’Antoine et Emma : ' + latest[0].titre + ' (' + STOPS[latest[0].stop].nom + ') ' + SITE_URL : 'Suivez le Carnet d’Asie d’Antoine et Emma : ' + SITE_URL;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+}
+
+// Copier le lien du site
+$('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(SITE_URL); $('copied').hidden = false; setTimeout(() => { $('copied').hidden = true; }, 2500); } catch (err) { $('copied').textContent = 'Copie impossible ici : sélectionnez le lien ci-dessus.'; $('copied').hidden = false; } });
+
+// Visionneuse : navigue entre les photos de la même page
+{
+  const lb = $('lb'), im = $('lbimg'), cap = $('lbcap');
+  let list = [], cur = 0, back = null;
+  const show = i => { cur = (i + list.length) % list.length; const p = ALLP[list[cur]]; im.src = p.src; im.alt = p.leg || 'Photo de ' + p.ville; cap.textContent = (p.leg ? p.leg + ' · ' : '') + p.ville + ', ' + fmt(p.date) + ' · ' + (cur + 1) + ' / ' + list.length; };
+  const open = b => { const scope = b.closest('.view') || document; list = [...new Set([...scope.querySelectorAll('.ph button')].map(x => +x.dataset.i))]; back = b; show(Math.max(0, list.indexOf(+b.dataset.i))); lb.hidden = false; document.body.style.overflow = 'hidden'; $('lbx').focus(); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; if (back) back.focus(); };
+  document.addEventListener('click', e => { const b = e.target.closest('.ph button'); if (b) open(b); });
+  $('lbx').addEventListener('click', close);
+  $('lbp').addEventListener('click', () => show(cur - 1));
+  $('lbn').addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('lbw')) close(); });
+  document.addEventListener('keydown', e => { if (lb.hidden) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+}
+
+// Itinéraire
+// Petites infos par pays (taux de change de juillet 2026, à titre indicatif)
+const INFO = {
+  TH: { cap:'Bangkok', lang:'Thaï', mon:'Baht · 1 € ≈ 38 THB', dec:'+5 h', meteo:'Très chaud, jusqu’à 38-40 °C : fin de la saison sèche.', gout:'Pad kra pao, riz gluant à la mangue', fact:'Songkran, le nouvel an thaï (13-15 avril), se fête à coups de pistolets à eau dans tout le pays.' },
+  KH: { cap:'Phnom Penh', lang:'Khmer', mon:'Riel, et dollar US partout', dec:'+5 h', meteo:'Début de mousson : averses l’après-midi, Angkor tout vert.', gout:'Amok de poisson, poivre de Kampot', fact:'Le temple d’Angkor Vat figure sur le drapeau national.' },
+  VN: { cap:'Hanoï', lang:'Vietnamien', mon:'Dong · 1 € ≈ 30 300 VND', dec:'+5 h', meteo:'Centre sec, nord chaud et humide, sud en mousson.', gout:'Phở, bún chả, bánh mì', fact:'Le vietnamien s’écrit en alphabet latin, mis au point au XVIIe siècle avec l’aide de missionnaires, dont le Français Alexandre de Rhodes.' },
+  CN: { cap:'Pékin', lang:'Mandarin', mon:'Yuan · 1 € ≈ 7,7 CNY, on paie avec Alipay', dec:'+6 h', meteo:'Chaud et orageux, fête de la mi-automne mi-septembre.', gout:'Hotpot du Sichuan, canard laqué', fact:'Tout le pays vit à l’heure de Pékin : un seul fuseau horaire pour 5 000 km d’est en ouest.' },
+  KR: { cap:'Séoul', lang:'Coréen', mon:'Won · 1 € ≈ 1 730 KRW', dec:'+7 h', meteo:'Début d’automne doux, premières couleurs en octobre.', gout:'Bibimbap, barbecue coréen', fact:'L’alphabet coréen, le hangeul, a été inventé au XVe siècle à la demande du roi Sejong.' },
+  JP: { cap:'Tokyo', lang:'Japonais', mon:'Yen · 1 € ≈ 186 JPY, encore beaucoup d’espèces', dec:'+7 h, puis +8 h dès le 31 oct.', meteo:'Frais et lumineux : les érables rougissent (koyo).', gout:'Ramen, okonomiyaki, onigiri du konbini', fact:'Le Japon compte plus de 14 000 îles d’après le recensement de 2023.' },
+  TW: { cap:'Taipei', lang:'Mandarin', mon:'Dollar taïwanais · 1 € ≈ 37 TWD', dec:'+7 h', meteo:'Frais et pluvieux à Taipei, doux et plus sec au sud.', gout:'Soupe de nouilles au bœuf, xiaolongbao', fact:'Le bubble tea est né à Taïwan dans les années 1980.' },
+  PH: { cap:'Manille', lang:'Filipino et anglais', mon:'Peso · 1 € ≈ 70 PHP, espèces sur les îles', dec:'+7 h', meteo:'Saison sèche et mer calme : idéal pour les lagons.', gout:'Adobo, lechon, mangues de Guimaras', fact:'L’archipel compte plus de 7 600 îles.' },
+  ID: { cap:'Jakarta', lang:'Indonésien', mon:'Roupie · 1 € ≈ 20 400 IDR', dec:'+6 h à Java, +7 h à Bali et Flores', meteo:'Fin de la saison des pluies, plus sec en mars.', gout:'Nasi goreng, rendang, sate', fact:'Les dragons de Komodo ne vivent qu’en Indonésie, sur quelques îles autour de Komodo et de Flores.' }
+};
+
+// Pages pays : #thailande, #cambodge… (photos et vidéos ville par ville)
+const SLUG = { TH:'thailande', KH:'cambodge', VN:'vietnam', CN:'chine', KR:'coree', JP:'japon', TW:'taiwan', PH:'philippines', ID:'indonesie', FR:'france' };
+const COUNTRIES = PLAN.map(p => ({ ...p }));
+Object.entries(HORS).forEach(([k, s]) => { if (!entries.some(e => e.stop === k)) return; let c = COUNTRIES.find(x => x.code === s.code); if (!c) { c = { code:s.code, pays:s.pays + (/test/i.test(s.nom) ? ' (test)' : ''), du:'', au:'', sem:0, stops:[], hors:true }; COUNTRIES.push(c); } c.stops.push([k, s.nom]); });
+const ofC = c => entries.filter(e => STOPS[e.stop].code === c);
+const media = es => ({ v: es.filter(e => okClip(e.clip)).length + es.reduce((n, e) => n + (e.videos || []).filter(x => okUrl(x.url)).length, 0), p: es.reduce((n, e) => n + photosOf(e).length, 0) });
+const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+
+// Illustrations des pays (dessinées, dans la palette du site)
+const ART = (() => {
+  const C = { sky:'#efe3cb', sky2:'#f6ecda', cel:'#a3bba0', cel2:'#c4d4c1', br:'#5b3a2e', br2:'#7a5546', or:'#d9773a', iv:'#fbf5ea' };
+  const sky = (a, b) => '<defs><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (a || C.sky2) + '"/><stop offset="1" stop-color="' + (b || C.sky) + '"/></linearGradient></defs><rect width="320" height="180" fill="url(#gS)"/>';
+  const sun = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + C.or + '" opacity=".9"/>';
+  const hills = (y, col) => '<path d="M0 ' + y + ' Q60 ' + (y - 26) + ' 120 ' + (y - 6) + ' T240 ' + (y - 14) + ' T320 ' + (y - 4) + ' V180 H0Z" fill="' + col + '"/>';
+  const water = y => '<rect y="' + y + '" width="320" height="' + (180 - y) + '" fill="' + C.cel + '"/><path d="M20 ' + (y + 12) + 'h40M120 ' + (y + 22) + 'h60M230 ' + (y + 14) + 'h50" stroke="' + C.iv + '" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
+  const prang = (x, b, w, ht) => { let d = ''; for (let i = 0; i < 6; i++) { const ww = w * (1 - i * .15), hh = ht / 7; d += '<rect x="' + (x - ww / 2) + '" y="' + (b - hh * (i + 1)) + '" width="' + ww + '" height="' + (hh + 1) + '" rx="2" fill="' + (i % 2 ? C.br2 : C.br) + '"/>'; } return d + '<path d="M' + (x - w * .1) + ' ' + (b - ht * 6 / 7) + ' L' + x + ' ' + (b - ht - 18) + ' L' + (x + w * .1) + ' ' + (b - ht * 6 / 7) + 'Z" fill="' + C.br + '"/>'; };
+  const lotus = (x, b, w, ht) => '<path d="M' + (x - w / 2) + ' ' + b + ' C' + (x - w / 2) + ' ' + (b - ht * .55) + ' ' + (x - w * .18) + ' ' + (b - ht * .8) + ' ' + x + ' ' + (b - ht) + ' C' + (x + w * .18) + ' ' + (b - ht * .8) + ' ' + (x + w / 2) + ' ' + (b - ht * .55) + ' ' + (x + w / 2) + ' ' + b + 'Z" fill="' + C.br + '"/><path d="M' + (x - w * .3) + ' ' + (b - ht * .35) + 'h' + (w * .6) + 'M' + (x - w * .2) + ' ' + (b - ht * .6) + 'h' + (w * .4) + '" stroke="' + C.br2 + '" stroke-width="3"/>';
+  const karst = (x, b, w, ht, col) => '<path d="M' + (x - w / 2) + ' ' + b + ' C' + (x - w / 2) + ' ' + (b - ht * .7) + ' ' + (x - w * .3) + ' ' + (b - ht) + ' ' + x + ' ' + (b - ht) + ' C' + (x + w * .35) + ' ' + (b - ht) + ' ' + (x + w / 2) + ' ' + (b - ht * .6) + ' ' + (x + w / 2) + ' ' + b + 'Z" fill="' + col + '"/>';
+  return {
+    TH: () => sky() + sun(250, 52, 22) + hills(140, C.cel2) + prang(110, 140, 46, 92) + prang(70, 140, 24, 46) + prang(150, 140, 24, 46) + '<rect x="40" y="136" width="140" height="8" fill="' + C.br + '"/>' + water(144),
+    KH: () => sky(C.sky2, '#f3d9b8') + sun(70, 60, 26) + hills(132, C.cel2) + lotus(160, 132, 46, 92) + lotus(112, 132, 30, 62) + lotus(208, 132, 30, 62) + lotus(80, 132, 22, 44) + lotus(240, 132, 22, 44) + '<rect x="60" y="128" width="200" height="8" fill="' + C.br + '"/>' + water(136),
+    VN: () => sky() + sun(80, 46, 18) + karst(60, 150, 70, 70, C.cel2) + karst(250, 150, 80, 84, C.cel2) + karst(150, 150, 60, 104, C.br2) + karst(215, 150, 44, 66, C.br) + karst(30, 150, 40, 50, C.br) + water(150) + '<path d="M120 160 h44 l-6 8 h-32z" fill="' + C.br + '"/><path d="M140 158 V128 L160 150 Z" fill="' + C.or + '"/>',
+    CN: () => sky() + sun(262, 44, 18) + '<path d="M0 120 L50 70 L95 105 L150 55 L210 100 L260 68 L320 110 V180 H0Z" fill="' + C.cel2 + '"/><path d="M0 150 L60 118 L120 132 L180 102 L240 124 L320 96 V180 H0Z" fill="' + C.cel + '"/><path d="M0 142 L60 110 L120 124 L180 94 L240 116 L320 88" fill="none" stroke="' + C.br + '" stroke-width="7" stroke-linejoin="round"/><rect x="54" y="98" width="14" height="14" fill="' + C.br + '"/><rect x="173" y="82" width="14" height="14" fill="' + C.br + '"/><rect x="292" y="80" width="14" height="14" fill="' + C.br + '"/>',
+    KR: () => sky() + hills(118, C.cel2) + sun(260, 48, 16) + '<rect x="70" y="132" width="180" height="20" fill="' + C.br + '"/><rect x="100" y="104" width="10" height="30" fill="' + C.br + '"/><rect x="210" y="104" width="10" height="30" fill="' + C.br + '"/><rect x="155" y="104" width="10" height="30" fill="' + C.br + '"/><rect x="92" y="96" width="136" height="10" fill="' + C.or + '"/><path d="M60 98 Q160 70 260 98 Q262 88 250 86 Q160 60 70 86 Q58 88 60 98Z" fill="' + C.br + '"/><path d="M96 70 Q160 52 224 70 Q220 64 210 62 Q160 48 110 62 Q100 64 96 70Z" fill="' + C.br2 + '"/><rect x="100" y="70" width="120" height="16" fill="' + C.br2 + '"/>' + '<rect y="152" width="320" height="28" fill="' + C.cel + '"/>',
+    JP: () => sky() + '<path d="M80 140 L160 48 L240 140Z" fill="' + C.cel2 + '"/><path d="M136 76 L160 48 L184 76 L172 72 L160 80 L148 72Z" fill="' + C.iv + '"/>' + hills(146, C.cel) + '<rect x="40" y="76" width="74" height="9" rx="3" fill="' + C.or + '"/><rect x="46" y="90" width="62" height="6" fill="' + C.or + '"/><rect x="52" y="84" width="8" height="70" fill="' + C.or + '"/><rect x="94" y="84" width="8" height="70" fill="' + C.or + '"/>' + '<circle cx="268" cy="118" r="26" fill="' + C.or + '" opacity=".85"/><rect x="265" y="130" width="6" height="30" fill="' + C.br + '"/>',
+    TW: () => sky() + sun(70, 50, 18) + hills(132, C.cel2) + (() => { let d = ''; for (let i = 0; i < 8; i++) d += '<path d="M' + (154 - 3) + ' ' + (150 - i * 13) + ' h' + 26 + ' l4 -13 h-34z" fill="' + (i % 2 ? C.br2 : C.br) + '"/>'; return d; })() + '<rect x="160" y="30" width="10" height="20" fill="' + C.br + '"/><rect x="164" y="16" width="2" height="16" fill="' + C.br + '"/><rect x="60" y="126" width="20" height="30" fill="' + C.br2 + '"/><rect x="230" y="120" width="26" height="36" fill="' + C.br2 + '"/><rect x="200" y="132" width="18" height="24" fill="' + C.br2 + '"/>' + '<rect y="152" width="320" height="28" fill="' + C.cel + '"/>',
+    PH: () => sky() + sun(240, 50, 20) + karst(40, 140, 90, 100, C.br) + karst(290, 140, 70, 80, C.br2) + water(140) + '<path d="M140 156 h56 l-8 8 h-40z" fill="' + C.or + '"/><path d="M130 160 h76" stroke="' + C.br + '" stroke-width="2"/><path d="M146 150 l-8 10 M190 150 l8 10" stroke="' + C.br + '" stroke-width="2"/><path d="M262 140 q-4 -40 4 -60" stroke="' + C.br + '" stroke-width="4" fill="none"/><path d="M266 80 q-22 -2 -30 12 M266 80 q20 -6 30 6 M266 80 q-8 -16 -24 -18 M266 80 q10 -16 26 -14" stroke="' + C.br + '" stroke-width="5" fill="none" stroke-linecap="round"/>',
+    ID: () => sky() + '<path d="M70 128 L130 60 H170 L240 128Z" fill="' + C.br + '"/><path d="M130 60 H170 L160 70 H140Z" fill="' + C.br2 + '"/><circle cx="160" cy="44" r="12" fill="' + C.iv + '"/><circle cx="176" cy="34" r="10" fill="' + C.iv + '"/><circle cx="148" cy="30" r="8" fill="' + C.iv + '"/>' + sun(270, 46, 16) + (() => { let d = ''; for (let i = 0; i < 4; i++) d += '<path d="M0 ' + (128 + i * 13) + ' Q160 ' + (118 + i * 13) + ' 320 ' + (128 + i * 13) + ' V180 H0Z" fill="' + (i % 2 ? C.cel2 : C.cel) + '"/>'; return d; })(),
+    FR: () => sky() + sun(250, 46, 16) + hills(140, C.cel2) + '<rect x="96" y="96" width="128" height="50" fill="' + C.br + '"/><rect x="84" y="80" width="26" height="66" fill="' + C.br2 + '"/><rect x="210" y="80" width="26" height="66" fill="' + C.br2 + '"/><path d="M82 82 L97 54 L112 82Z M208 82 L223 54 L238 82Z" fill="' + C.br + '"/>' + water(146)
+  };
+})();
+// Photos de couverture des pays (fichiers du site) ; sans photo, l'illustration dessinée s'affiche.
+const COVER = { TH:'img/pays-thailande.jpg', KH:'img/pays-cambodge.jpg', VN:'img/pays-vietnam.jpg', CN:'img/pays-chine.jpg', KR:'img/pays-coree.jpg', JP:'img/pays-japon.jpg', TW:'img/pays-taiwan.jpg', PH:'img/pays-philippines.jpg', ID:'img/pays-indonesie.jpg' };
+const visual = code => COVER[code] ? '<img class="cover" src="' + esc(COVER[code]) + '" alt="" loading="lazy">' : artSvg(code);
+let artN = 0;
+const artSvg = code => { const id = 'gS' + (++artN); return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (ART[code] ? ART[code]().replace(/gS/g, id) : '') + '</svg>'; };
+
+// Cartes des pays sur la page d'accueil (illustration, infos, lien vers la page du pays)
+$('cards').innerHTML = COUNTRIES.map((c, i) => {
+  const es = ofC(c.code), m = media(es), f = INFO[c.code] || {};
+  const sub = m.v || m.p ? [m.v ? plural(m.v, 'vidéo') : '', m.p ? plural(m.p, 'photo') : ''].filter(Boolean).join(' · ') : 'Photos et vidéos à venir';
+  return '<a class="pcard" data-c="' + c.code + '" href="#' + SLUG[c.code] + '"><span class="art">' + visual(c.code) + '<span class="num">' + (c.hors ? 'Test' : i + 1) + '</span></span><span class="pc">' +
+    '<b class="pn2">' + esc(c.pays) + '</b>' + (c.du ? '<span class="pdt">' + esc(c.du) + ' – ' + esc(c.au) + ' · ' + String(c.sem).replace('.', ',') + ' semaines</span>' : '') +
+    '<span class="pv2">' + esc(c.stops.map(s => s[1]).join(', ')) + '</span>' +
+    (f.cap ? '<span class="pfx"><span><i>Capitale</i>' + esc(f.cap) + '</span><span><i>Langue</i>' + esc(f.lang) + '</span><span><i>Monnaie</i>' + esc(f.mon) + '</span><span><i>Décalage</i>' + esc(f.dec) + '</span></span>' +
+      '<span class="pl3"><i>Pendant notre passage</i> ' + esc(f.meteo) + '</span><span class="pl3"><i>À goûter</i> ' + esc(f.gout) + '</span><span class="pl3"><i>Le saviez-vous ?</i> ' + esc(f.fact) + '</span>' : '') +
+    '<span class="pgo"><span>' + esc(sub) + '</span><span>Photos et vidéos →</span></span></span></a>';
+}).join('');
+
+const renderCountry = code => {
+  const idx = COUNTRIES.findIndex(x => x.code === code), c = COUNTRIES[idx], f = INFO[code] || {};
+  const es = ofC(code).sort((a, b) => a.date.localeCompare(b.date));
+  const cities = c.stops.map(s => ({ k: s[0], nom: s[1], es: es.filter(e => e.stop === s[0]) })).filter(x => x.es.length);
+  const ytCard = (x, e) => '<a class="vid" href="' + esc(x.url) + '" target="_blank" rel="noopener"><div class="th">' + play + '<span>YouTube</span></div><div class="tx"><b>' + esc(x.titre) + '</b><small>' + esc(fmt(e.date)) + '</small></div></a>';
+  const city = x => {
+    const clips = x.es.filter(e => okClip(e.clip)), yt = x.es.flatMap(e => (e.videos || []).filter(v => okUrl(v.url)).map(v => ytCard(v, e))), ph = x.es.flatMap(e => photosOf(e).map((p, i) => thumb(e, p, i, 0))), al = x.es.filter(e => okAlbum(e.album));
+    const d1 = x.es[0].date, d2 = x.es[x.es.length - 1].date;
+    return '<section class="cty" id="v-' + x.k + '"><div class="ch"><h2>' + esc(x.nom) + '</h2><span>' + esc(fmt(d1)) + (d2 !== d1 ? ' – ' + esc(fmt(d2)) : '') + '</span></div>' +
+      x.es.map(e => '<div class="note"><b>' + esc(e.titre) + '</b> ' + esc(e.texte) + '</div>').join('') +
+      (clips.length ? '<div class="reel">' + clips.map(e => '<figure>' + player(e.clip, 'Vidéo de ' + x.nom) + '</figure>').join('') + '</div>' : '') +
+      (ph.length ? '<h3 class="mh">Photos</h3><div class="ph">' + ph.join('') + '</div>' : '') +
+      al.map(e => '<a class="chip album" href="' + esc(e.album) + '" target="_blank" rel="noopener">Voir l’album complet de ' + esc(x.nom) + ' ↗</a>').join('') +
+      (yt.length ? '<h3 class="mh">Sur YouTube</h3><div class="vids">' + yt.join('') + '</div>' : '') + '</section>';
+  };
+  const prev = COUNTRIES[idx - 1], next = COUNTRIES[idx + 1];
+  $('paysv').innerHTML = '<div class="pvh band"><div class="wrap pvg"><div><a class="back" href="#pays">← Tous les pays</a><h1>' + esc(c.pays) + '</h1>' +
+    (c.du ? '<p class="pd">' + esc(c.du) + ' – ' + esc(c.au) + ' · ' + String(c.sem).replace('.', ',') + ' semaines · ' + esc(c.stops.map(s => s[1]).join(', ')) + '</p>' : '') +
+    (f.cap ? '<dl class="pf"><div><dt>Capitale</dt><dd>' + esc(f.cap) + '</dd></div><div><dt>Langue</dt><dd>' + esc(f.lang) + '</dd></div><div><dt>Monnaie</dt><dd>' + esc(f.mon) + '</dd></div><div><dt>Décalage</dt><dd>' + esc(f.dec) + '</dd></div></dl>' : '') +
+    (cities.length > 1 ? '<div class="jump">' + cities.map(x => '<button type="button" data-to="v-' + x.k + '">' + esc(x.nom) + '</button>').join('') + '</div>' : '') +
+    '</div><div class="part">' + visual(code) + '</div></div></div><div class="band"><div class="wrap">' +
+    (cities.length ? cities.map(city).join('') : '<div class="empty"><b>Pas encore de photo ni de vidéo ici.</b>' + (c.du ? 'Rendez-vous à partir du ' + esc(c.du) + ' : chaque ville aura ici sa vidéo et ses photos.' : '') + '</div>') +
+    '<div class="pn">' + (prev ? '<a href="#' + SLUG[prev.code] + '">← ' + esc(prev.pays) + '</a>' : '<span></span>') + (next ? '<a href="#' + SLUG[next.code] + '">' + esc(next.pays) + ' →</a>' : '') + '</div></div></div>';
+};
+$('paysv').addEventListener('click', e => { const b = e.target.closest('.jump button'); if (b) document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: 'smooth' }); });
+
+const baseTitle = document.title;
+const route = () => {
+  const hs = location.hash.slice(1);
+  const code = Object.keys(SLUG).find(k => SLUG[k] === hs && COUNTRIES.some(c => c.code === k));
+  document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (err) {} });
+  if (code) {
+    renderCountry(code);
+    $('home').hidden = true; $('paysv').hidden = false;
+    document.title = COUNTRIES.find(c => c.code === code).pays + ' · ' + baseTitle;
+    window.scrollTo(0, 0);
+  } else {
+    $('paysv').hidden = true; $('home').hidden = false; $('paysv').innerHTML = '';
+    document.title = baseTitle;
+    const el = hs && document.getElementById(hs === 'itineraire' ? 'pays' : hs);
+    if (el) el.scrollIntoView();
+  }
+};
+window.addEventListener('hashchange', route);
+
+// Carte
+const svg = $('svg');
+const draw = m => {
+  const P = k => m.xy[k];
+  const pts = ks => ks.map(k => P(k).join(',')).join(' ');
+  const lp = c => m.lab[c];
+  let h = '<g>' + m.land.map(d => '<path class="land" d="' + d + '"/>').join('') + '</g>';
+  h += '<g>' + Object.entries(m.visit).map(([c, d]) => '<path class="ctry" data-c="' + c + '" d="' + d + '"/>').join('') + '</g>';
+  h += '<polyline class="plan" points="' + pts(order) + '"/>';
+  if (visited.length > 1) h += '<polyline class="real" points="' + pts(entries.map(e => e.stop).filter(k => !HORS[k] && m.xy[k])) + '"/>';
+  const withClip = new Set(entries.filter(e => okClip(e.clip)).map(e => e.stop));
+  h += order.filter(k => withClip.has(k)).map(k => '<circle class="ring" cx="' + P(k)[0] + '" cy="' + P(k)[1] + '" r="10"/>').join('');
+  h += order.map(k => '<circle class="stop' + (visited.includes(k) ? ' done' : '') + '" cx="' + P(k)[0] + '" cy="' + P(k)[1] + '" r="5.5"><title>' + esc(STOPS[k].nom) + '</title></circle>').join('');
+  h += Object.keys(LBL).map(c => { const [x, y] = lp(c); return '<text class="lbl' + (c === 'KH' || c === 'LA' ? ' sm' : '') + '" x="' + x + '" y="' + y + '">' + esc(LBL[c]) + '</text>'; }).join('');
+  const hk = here ? ICI : 'bangkok';
+  const [hx, hy] = P(hk);
+  h += '<circle class="pulse" cx="' + hx + '" cy="' + hy + '" r="11"/><circle class="here" cx="' + hx + '" cy="' + hy + '" r="11"><title>' + (here ? 'Nous sommes ici' : 'Premier arrêt') + '</title></circle>';
+  svg.innerHTML = h;
+  $('mapmsg').remove();
+};
+const hl = c => document.querySelectorAll('.ctry').forEach(p => p.classList.toggle('on', p.dataset.c === c));
+$('cards').addEventListener('mouseover', e => { const li = e.target.closest('.pcard'); if (li) hl(li.dataset.c); });
+$('cards').addEventListener('focusin', e => { const li = e.target.closest('.pcard'); if (li) hl(li.dataset.c); });
+$('cards').addEventListener('mouseleave', () => hl(null));
+svg.addEventListener('click', e => { const p = e.target.closest('.ctry'); if (p && SLUG[p.dataset.c]) location.hash = SLUG[p.dataset.c]; });
+route();
+fetch('map.json').then(r => r.json()).then(draw).catch(() => { $('mapmsg').textContent = 'La carte n’a pas pu se charger.'; });
+
+// QR code du site, calculé à partir de l'adresse de la page
+try { const q = qrcode(0, 'M'); q.addData(SITE_URL); q.make(); document.getElementById('qrbox').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch (err) { document.getElementById('qrbox').hidden = true; }
+document.getElementById('siteurl').textContent = SITE_URL;
+if (DIRECT) { const a = document.getElementById('direct'); a.href = DIRECT; a.hidden = false; }
+};
+
+// Chargement de donnees.json ; en cas d'erreur de saisie, un bandeau l'indique en haut de la page
+fetch('donnees.json', { cache: 'no-store' }).then(r => r.text()).then(t => {
+  let D = {};
+  try { D = JSON.parse(t); } catch (err) { const b = document.getElementById('err'); b.textContent = 'Erreur dans le fichier donnees.json : ' + err.message + '. Vérifiez les virgules, guillemets et accolades autour de cet endroit.'; b.hidden = false; }
+  boot(D);
+}).catch(() => boot({}));
+</script>
+</body>
