@@ -790,6 +790,9 @@ window.addEventListener('hashchange', route);
       el('line', { x1: x - 4, y1: y + 3.5, x2: x + 4, y2: y, stroke: '#e3ddd2', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, parent);
     }
     P(parent, 'M -12 -6 Q 10 -4 28 -6', 'none', { stroke: dark(b, 0.3), 'stroke-width': 1, opacity: 0.6 });
+    P(parent, 'M -12 6 Q 14 9 44 6', 'none', { stroke: light(b, 0.3), 'stroke-width': 0.9, 'stroke-dasharray': '2 1.8', opacity: 0.8 });
+    P(parent, 'M -9 -22 L -9 -2', 'none', { stroke: light(b, 0.3), 'stroke-width': 0.9, 'stroke-dasharray': '2 1.8', opacity: 0.7 });
+    P(parent, 'M -14 -30 q -3 4 0 8', 'none', { stroke: a, 'stroke-width': 3, 'stroke-linecap': 'round' });
   }
 
   function hand(parent, c) {
@@ -798,6 +801,8 @@ window.addEventListener('hashchange', route);
     H.relax = G(parent);
     shape(H.relax, 'M -7 0 Q -9 10 -7 17 Q -3 23 3 22 Q 8 20 8 12 L 7 0 Z', s, rad(s));
     shape(H.relax, 'M 5 3 Q 12 6 11 12 Q 9 14 6 11 Z', s, rad(s));
+    P(H.relax, 'M -4 15 q 2 3 1 6 M 0 15 q 2 3 1 6 M 4 14 q 1 3 0 5', 'none', { stroke: dark(s, 0.35), 'stroke-width': 0.9, opacity: 0.55 });
+    el('ellipse', { cx: 9.5, cy: 11.5, rx: 1.3, ry: 1, fill: light(s, 0.35) }, H.relax);
     H.fist = G(parent);
     shape(H.fist, 'M -8 0 Q -10 9 -7 14 Q -1 19 6 16 Q 10 12 8 4 L 7 0 Z', s, rad(s));
     P(H.fist, 'M -5 13 Q 0 15 5 12 M -6 9 Q 0 11 6 8', 'none', { stroke: dark(s, 0.35), 'stroke-width': 1, opacity: 0.6 });
@@ -863,12 +868,15 @@ window.addEventListener('hashchange', route);
     el('stop', { offset: 0.7, 'stop-color': c.iris }, rg);
     el('stop', { offset: 1, 'stop-color': dark(c.iris, 0.45) }, rg);
     el('circle', { cx: 0, cy: 0.5, r: ry * 0.66, fill: `url(#${ig})` }, E.iris);
+    el('circle', { cx: 0, cy: 0.5, r: ry * 0.66, fill: 'none', stroke: dark(c.iris, 0.5), 'stroke-width': 1.1 }, E.iris);
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; el('line', { x1: Math.cos(a) * ry * 0.36, y1: 0.5 + Math.sin(a) * ry * 0.36, x2: Math.cos(a) * ry * 0.58, y2: 0.5 + Math.sin(a) * ry * 0.58, stroke: light(c.iris, 0.3), 'stroke-width': 0.6, opacity: 0.6 }, E.iris); }
     el('circle', { cx: 0, cy: 0.5, r: ry * 0.32, fill: '#140c08' }, E.iris);
     el('circle', { cx: -ry * 0.24, cy: -ry * 0.22, r: ry * 0.2, fill: '#ffffff' }, E.iris);
     el('circle', { cx: ry * 0.26, cy: ry * 0.32, r: ry * 0.09, fill: '#ffffff', opacity: 0.85 }, E.iris);
     P(inner, `M ${-rx - 2} ${-ry - 2} L ${rx + 2} ${-ry - 2} L ${rx + 2} ${-ry * 0.45} Q 0 ${-ry * 0.95} ${-rx - 2} ${-ry * 0.45} Z`, light(c.skin, 0.02), { opacity: 0.55 });
     P(E.blink, `M ${-rx - 1} ${-ry * 0.25} Q 0 ${-ry * 1.45} ${rx + 1.5} ${-ry * 0.35}`, 'none', { stroke: '#2a1a12', 'stroke-width': c.lash || 2.2, 'stroke-linecap': 'round' });
     if (c.lashes) for (const k of [0.55, 0.85]) P(E.blink, `M ${rx * k} ${-ry * (1.05 - k * 0.5)} l ${3 + k * 2} ${-3 + k}`, 'none', { stroke: '#2a1a12', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+    P(E.blink, `M ${-rx * 0.8} ${ry * 0.86} Q 0 ${ry * 1.18} ${rx * 0.85} ${ry * 0.8}`, 'none', { stroke: dark(c.skin, 0.4), 'stroke-width': 0.9, opacity: 0.45 });
     E.lid = P(E.g, '', light(c.skin, 0.02), { stroke: dark(c.skin, 0.45), 'stroke-width': 1.2, 'stroke-opacity': 0.5 });
     E.set = (blink, lx, ly) => {
       tf(E.iris, lx * rx * 0.32, ly * ry * 0.28, 0);
@@ -942,11 +950,13 @@ window.addEventListener('hashchange', route);
     C.nose = G(C.feat);
     shape(C.nose, `M ${R * 0.12} ${-R * 0.96} Q ${R * 0.24} ${-R * 0.72} ${R * 0.3 + c.noseL} ${-R * 0.62} Q ${R * 0.3 + c.noseL} ${-R * 0.52} ${R * 0.2} ${-R * 0.52} Q ${R * 0.08} ${-R * 0.5} ${R * 0.06} ${-R * 0.58}`, c.skin, rad(c.skin, 0.3, 0.3));
     el('circle', { cx: R * 0.2 + c.noseL * 0.6, cy: -R * 0.7, r: 1.6, fill: '#ffffff', opacity: 0.45 }, C.nose);
+    P(C.nose, `M ${R * 0.13} ${-R * 0.57} q ${R * 0.05} ${-R * 0.04} ${R * 0.1} 0`, 'none', { stroke: dark(c.skin, 0.45), 'stroke-width': 1.3, 'stroke-linecap': 'round', opacity: 0.7 });
     // bouche
     C.mouth = G(C.feat); tf(C.mouth, R * 0.14, -R * 0.36, 0);
     C.mouthIn = P(C.mouth, '', '#6b2a22');
     C.teeth = P(C.mouth, '', '#fbf6ee');
-    C.lip = P(C.mouth, '', 'none', { stroke: dark(c.skin, 0.5), 'stroke-width': 1.8, 'stroke-linecap': 'round' });
+    C.lowLip = P(C.mouth, '', c.lips || 'none', { opacity: 0.75 });
+    C.lip = P(C.mouth, '', 'none', { stroke: c.lipLine || dark(c.skin, 0.5), 'stroke-width': 1.8, 'stroke-linecap': 'round' });
     c.faceExtra && c.faceExtra(C, C.feat, R);
     C.hairFront = G(h); c.hairFront(C, C.hairFront, R);
     h.insertBefore(C.ear, C.hairFront);
@@ -955,6 +965,7 @@ window.addEventListener('hashchange', route);
   function setMouth(C, open, smile, wid) {
     const w = wid, o = open * 9, s = smile * 4;
     C.lip.setAttribute('d', `M ${-w} ${-s * 0.4} Q 0 ${s * 1.1} ${w} ${-s * 0.6}`);
+    C.lowLip.setAttribute('d', `M ${-w * 0.6} ${s * 0.5 + o + 1.5} Q 0 ${s * 0.9 + o + 5} ${w * 0.6} ${s * 0.4 + o + 1.5} Q 0 ${s * 0.7 + o + 2.5} ${-w * 0.6} ${s * 0.5 + o + 1.5} Z`);
     if (o < 0.6) { C.mouthIn.setAttribute('d', ''); C.teeth.setAttribute('d', ''); return; }
     C.mouthIn.setAttribute('d', `M ${-w} ${-s * 0.4} Q 0 ${s * 0.4} ${w} ${-s * 0.6} Q ${w * 0.6} ${o + s} 0 ${o + s * 0.9} Q ${-w * 0.6} ${o + s} ${-w} ${-s * 0.4} Z`);
     C.teeth.setAttribute('d', `M ${-w * 0.8} ${-s * 0.25} Q 0 ${s * 0.45} ${w * 0.8} ${-s * 0.45} L ${w * 0.7} ${Math.min(o, 4) - s * 0.2} Q 0 ${Math.min(o, 4) + s * 0.4} ${-w * 0.7} ${Math.min(o, 4) - s * 0.1} Z`);
@@ -962,27 +973,35 @@ window.addEventListener('hashchange', route);
 
   // ------------------------------------------------------------------ Antoine
   function antoineCfg() {
-    const skin = '#ebbd98', hair = '#1d1411', shirt = '#94b8a2';
+    const skin = '#ebbd98', hair = '#1d1411', shirt = '#3f5f46';
     const c = {
       name: 'A', hatShadow: true, skin, iris: '#5a3a20', brow: '#1d1411', browW: 3.6, noseL: 7, headR: 55,
       boot: '#7a5236', boot2: '#4c4744', sock: '#f3f0ea', watch: '#2a2522',
       arm: [60, 54], armW: 9.5, leg: [86, 80], legW: 12.5, neckW: 9.5,
       torso: 118, shN: [-4, -104], shF: [14, -102], hipN: [-6, -2], hipF: [9, -4], neckAt: [4, -116],
     };
-    const shirtFill = pattern('bdShirtA', 6, 6, shirt, p => {
-      el('path', { d: 'M 0 3 h 6 M 3 0 v 6', stroke: light(shirt, 0.12), 'stroke-width': 0.8, opacity: 0.6 }, p);
+    const shirtFill = pattern('bdShirtA', 4, 4, shirt, p => {
+      el('path', { d: 'M 0 1 h 4 M 1 0 v 4', stroke: light(shirt, 0.14), 'stroke-width': 0.6, opacity: 0.55 }, p);
+      el('path', { d: 'M 0 3 h 4', stroke: dark(shirt, 0.2), 'stroke-width': 0.5, opacity: 0.4 }, p);
     });
     const shirtGrad = lin(shirt);
     c.sleeve = (g, up, wa) => {
       P(g, `M ${-wa - 6} -6 Q ${-wa - 7} ${up * 0.42} ${-wa - 4} ${up * 0.5} L ${wa + 5} ${up * 0.5} Q ${wa + 7} ${up * 0.4} ${wa + 6} -6 Q 0 -14 ${-wa - 6} -6 Z`, shirtGrad, line(shirt));
       P(g, `M ${-wa - 6} -6 Q ${-wa - 7} ${up * 0.42} ${-wa - 4} ${up * 0.5} L ${wa + 5} ${up * 0.5} Q ${wa + 7} ${up * 0.4} ${wa + 6} -6 Q 0 -14 ${-wa - 6} -6 Z`, shirtFill, { opacity: 0.5 });
-      P(g, `M ${-wa - 4.5} ${up * 0.44} L ${wa + 5} ${up * 0.44} L ${wa + 4.5} ${up * 0.56} L ${-wa - 4} ${up * 0.56} Z`, dark(shirt, 0.08), line(shirt));
+      P(g, `M ${-wa - 4.5} ${up * 0.44} L ${wa + 5} ${up * 0.44} L ${wa + 4.5} ${up * 0.58} L ${-wa - 4} ${up * 0.58} Z`, light(shirt, 0.06), line(shirt));
+      P(g, `M ${-wa - 4.5} ${up * 0.51} L ${wa + 4.8} ${up * 0.51}`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 0.9, opacity: 0.7 });
+      P(g, `M ${-wa - 5} 2 Q 0 -4 ${wa + 5} 2`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 0.9, 'stroke-dasharray': '2 1.6', opacity: 0.7 });
+      P(g, `M ${-wa} ${up * 0.18} q 3 ${up * 0.12} 1 ${up * 0.22}`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 1, opacity: 0.45 });
     };
     c.shorts = (g, th, w) => {
       const d = `M ${-w - 5} -10 L ${-w - 4} ${th * 0.78} Q 0 ${th * 0.84} ${w + 4} ${th * 0.78} L ${w + 5} -10 Z`;
       P(g, d, lin('#c8b38c'), line('#c8b38c'));
       P(g, `M ${-w - 4} ${th * 0.7} Q 0 ${th * 0.76} ${w + 4} ${th * 0.7}`, 'none', { stroke: dark('#c8b38c', 0.3), 'stroke-width': 1, opacity: 0.6 });
       P(g, `M ${w * 0.2} ${th * 0.12} q ${w * 0.5} ${th * 0.08} ${w * 0.6} ${th * 0.3}`, 'none', { stroke: dark('#c8b38c', 0.3), 'stroke-width': 1, opacity: 0.5 });
+      P(g, `M ${-w * 0.9} ${th * 0.3} h ${w * 1.4} v ${th * 0.28} q ${-w * 0.7} ${th * 0.05} ${-w * 1.4} 0 Z`, light('#c8b38c', 0.04), line('#c8b38c'));
+      P(g, `M ${-w * 0.95} ${th * 0.28} h ${w * 1.5} v ${th * 0.09} h ${-w * 1.5} Z`, dark('#c8b38c', 0.08), line('#c8b38c'));
+      el('circle', { cx: -w * 0.2, cy: th * 0.33, r: 1.4, fill: '#6b5a40' }, g);
+      P(g, `M ${-w - 4} ${th * 0.05} L ${-w - 4} ${th * 0.75}`, 'none', { stroke: dark('#c8b38c', 0.3), 'stroke-width': 0.8, 'stroke-dasharray': '2 1.5', opacity: 0.6 });
     };
     c.torsoDraw = (g, T) => {
       // bassin / short
@@ -1000,7 +1019,13 @@ window.addEventListener('hashchange', route);
       // boutons, poche poitrine
       for (let i = 0; i < 3; i++) el('circle', { cx: 16, cy: -T + 44 + i * 22, r: 1.8, fill: '#f2ede3' }, g);
       P(g, `M 15 ${-T + 37} L 15 -4`, 'none', { stroke: dark(shirt, 0.25), 'stroke-width': 1, opacity: 0.55 });
-      P(g, `M -18 ${-T + 40} h 20 v 18 q -10 4 -20 0 Z`, dark(shirt, 0.06), line(shirt));
+      P(g, `M -18 ${-T + 40} h 20 v 18 q -10 4 -20 0 Z`, shirtFill, line(shirt));
+      P(g, `M -19 ${-T + 37} h 22 v 7 q -11 3 -22 0 Z`, light(shirt, 0.05), line(shirt));
+      el('circle', { cx: -8, cy: -T + 43, r: 1.5, fill: '#e9e2d3' }, g);
+      P(g, `M -27 ${-T + 18} Q -10 ${-T + 12} 30 ${-T + 20}`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 0.9, 'stroke-dasharray': '2 1.6', opacity: 0.55 });
+      P(g, `M -30 -30 Q -2 -22 33 -30`, 'none', { stroke: dark(shirt, 0.3), 'stroke-width': 1, opacity: 0.35 });
+      P(g, `M -29 -4 Q -14 4 2 -1 Q 18 4 32 -4`, 'none', { stroke: dark(shirt, 0.4), 'stroke-width': 1.2, opacity: 0.6 });
+      for (const [x, y] of [[-24, -70], [26, -56], [-10, -20]]) P(g, `M ${x} ${y} q 4 6 2 12`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 1, opacity: 0.35 });
     };
     c.collar = (g, T) => {
       P(g, `M -6 ${-T - 2} Q 4 ${-T + 18} 13 ${-T + 32} L 6 ${-T + 2} Z`, light(shirt, 0.08), line(shirt));
@@ -1013,7 +1038,15 @@ window.addEventListener('hashchange', route);
       P(g, `M -62 -60 Q -64 -32 -56 -26 L -40 -26 L -40 -62 Z`, rad(b2), line(b2));
       P(g, `M -61 -50 h 20`, 'none', { stroke: '#151515', 'stroke-width': 1.2 });
       el('rect', { x: -58, y: -44, width: 12, height: 6, rx: 1.5, fill: '#d9773a' }, g);
-      for (const y of [-T + 30, -T + 60]) P(g, `M -58 ${y} h 30`, 'none', { stroke: b2, 'stroke-width': 3 });
+      for (const y of [-T + 30, -T + 60]) { P(g, `M -58 ${y} h 30`, 'none', { stroke: b2, 'stroke-width': 3 }); el('rect', { x: -48, y: y - 3, width: 6, height: 6, rx: 1, fill: '#151515' }, g); }
+      P(g, `M -60 -50 Q -58 -56 -50 -56`, 'none', { stroke: '#151515', 'stroke-width': 1 });
+      el('rect', { x: -51, y: -53, width: 3, height: 6, rx: 1, fill: '#2a2a2a' }, g);
+      // gourde en métal dans la poche latérale
+      P(g, `M -70 ${-T + 52} q 0 -6 5 -6 h 4 q 5 0 5 6 L -56 -40 q 0 4 -4 4 h -6 q -4 0 -4 -4 Z`, lin('#b9c3c6'), line('#9aa4a8'));
+      el('rect', { x: -68, y: -T + 40, width: 8, height: 7, rx: 2, fill: '#2a2a2a' }, g);
+      P(g, `M -72 -62 Q -64 -56 -55 -62 L -55 -40 Q -64 -36 -72 -40 Z`, rad(b2), line(b2));
+      // mousqueton orange
+      el('ellipse', { cx: -30, cy: -24, rx: 3.5, ry: 6, fill: 'none', stroke: '#d9773a', 'stroke-width': 2 }, g);
     };
     c.straps = (g, T) => {
       P(g, `M -22 ${-T + 4} Q -8 ${-T - 4} 0 ${-T + 10} L 4 -40 L -4 -40 L -8 ${-T + 12} Q -14 ${-T + 6} -22 ${-T + 12} Z`, lin('#2e362b'), line('#2e362b'));
@@ -1034,7 +1067,7 @@ window.addEventListener('hashchange', route);
     };
     c.hairFront = (C, g, R) => {
       // dégradé sur le côté, pattes
-      P(g, `M ${-R * 0.5} ${-R * 1.5} Q ${-R * 0.64} ${-R * 1.1} ${-R * 0.5} ${-R * 0.9} L ${-R * 0.3} ${-R * 1.0} Q ${-R * 0.34} ${-R * 1.3} ${-R * 0.2} ${-R * 1.5} Z`, '#5a4a40', { opacity: 0.85 });
+      P(g, `M ${-R * 0.5} ${-R * 1.5} Q ${-R * 0.62} ${-R * 1.3} ${-R * 0.52} ${-R * 1.14} L ${-R * 0.18} ${-R * 1.18} Q ${-R * 0.26} ${-R * 1.36} ${-R * 0.2} ${-R * 1.5} Z`, '#5a4a40', { opacity: 0.85 });
       P(g, `M ${-R * 0.06} ${-R * 1.3} q ${-R * 0.06} ${R * 0.2} ${R * 0.02} ${R * 0.4} l ${R * 0.05} ${-R * 0.02} q ${-R * 0.04} ${-R * 0.2} ${R * 0.02} ${-R * 0.38} Z`, '#3a2c26', { opacity: 0.7 });
       // mèches de frange sous le bob
       C.fringe = G(g);
@@ -1042,6 +1075,7 @@ window.addEventListener('hashchange', route);
         const x = -R * 0.3 + i * R * 0.2;
         P(C.fringe, `M ${x - 8} ${-R * 1.52} Q ${x - 2} ${-R * 1.3} ${x + 4 + i} ${-R * 1.22} Q ${x + 2} ${-R * 1.4} ${x + 10} ${-R * 1.52} Z`, lin(hair), line('#3a2a22'));
       }
+      for (let i = 0; i < 5; i++) { const x = -R * 0.3 + i * R * 0.2; P(C.fringe, `M ${x - 4} ${-R * 1.48} q ${2} ${R * 0.1} ${5 + i * 0.5} ${R * 0.2}`, 'none', { stroke: '#5a463c', 'stroke-width': 1, opacity: 0.8, 'stroke-linecap': 'round' }); }
       // bob noir : calotte à dessus plat, bord qui retombe
       const hat = G(g);
       const hc = '#252221';
@@ -1063,57 +1097,64 @@ window.addEventListener('hashchange', route);
 
   // ------------------------------------------------------------------ Emma
   function emmaCfg() {
-    const skin = '#f2c6a8', hair = '#5e3d2a', hair2 = '#93663f', tee = '#6f7752';
+    const skin = '#f2c6a8', hair = '#5e3d2a', hair2 = '#93663f';
     const c = {
-      name: 'E', skin, iris: '#5b3a22', brow: '#4b2f20', browW: 2.8, noseL: 2, headR: 53, lashes: true, lash: 2.4, freckles: true, blush: 0.4,
+      name: 'E', skin, iris: '#5b3a22', brow: '#4b2f20', browW: 2.8, noseL: 2, headR: 53, lashes: true, lash: 2.4, freckles: true, blush: 0.4, lips: '#d98a80', lipLine: '#a5574e',
       boot: '#857a6e', boot2: '#c9683a', sock: '#232224', watch: '#d4ad5b', watchFace: '#f1e6cc',
       arm: [55, 50], armW: 8.2, leg: [80, 74], legW: 11.5, neckW: 8,
       torso: 106, shN: [-4, -94], shF: [12, -92], hipN: [-6, -2], hipF: [8, -4], neckAt: [3, -104],
     };
-    // flanelle à carreaux (comme la référence) : ocre, rouille, brun
-    const plaid = pattern('bdPlaid', 16, 16, '#b9874f', p => {
-      el('rect', { x: 0, y: 5, width: 16, height: 5, fill: '#8a4f2c', opacity: 0.55 }, p);
-      el('rect', { x: 5, y: 0, width: 5, height: 16, fill: '#8a4f2c', opacity: 0.45 }, p);
-      el('rect', { x: 0, y: 13, width: 16, height: 1, fill: '#3a2a1f', opacity: 0.6 }, p);
-      el('rect', { x: 13, y: 0, width: 1, height: 16, fill: '#3a2a1f', opacity: 0.6 }, p);
-      el('rect', { x: 0, y: 1, width: 16, height: 1, fill: '#e8c98f', opacity: 0.6 }, p);
-      el('rect', { x: 1, y: 0, width: 1, height: 16, fill: '#e8c98f', opacity: 0.5 }, p);
+    // pull en maille marron : côtes, torsades, bords côtelés, manches remontées
+    const pull = '#7b5036';
+    const knit = pattern('bdKnit', 6, 8, pull, p => {
+      el('path', { d: 'M 0.6 1 Q 1.8 4.5 3 5 M 5.4 1 Q 4.2 4.5 3 5', fill: 'none', stroke: light(pull, 0.18), 'stroke-width': 1.1, 'stroke-linecap': 'round', opacity: 0.6 }, p);
+      el('path', { d: 'M 0 0 v 8 M 6 0 v 8', stroke: dark(pull, 0.3), 'stroke-width': 0.7, opacity: 0.45 }, p);
     });
-    const shade = lin('#000000');
-    const plaidShade = 'bdPlaidShade';
-    const sg = el('linearGradient', { id: plaidShade, x1: 0, y1: 0, x2: 1, y2: 0 }, DEFS);
-    el('stop', { offset: 0, 'stop-color': '#ffffff', 'stop-opacity': 0.18 }, sg);
+    const rib = pattern('bdRib', 3, 4, dark(pull, 0.06), p => {
+      el('rect', { x: 0, y: 0, width: 1.2, height: 4, fill: dark(pull, 0.28), opacity: 0.55 }, p);
+    });
+    const vol = 'bdPullShade';
+    const sg = el('linearGradient', { id: vol, x1: 0, y1: 0, x2: 1, y2: 0 }, DEFS);
+    el('stop', { offset: 0, 'stop-color': '#ffffff', 'stop-opacity': 0.16 }, sg);
     el('stop', { offset: 0.5, 'stop-color': '#000000', 'stop-opacity': 0 }, sg);
-    el('stop', { offset: 1, 'stop-color': '#000000', 'stop-opacity': 0.28 }, sg);
-    const flannel = (g, d) => { P(g, d, plaid, line('#8a5a33')); P(g, d, `url(#${plaidShade})`); };
+    el('stop', { offset: 1, 'stop-color': '#000000', 'stop-opacity': 0.3 }, sg);
+    const wool = (g, d) => { P(g, d, knit, line(pull)); P(g, d, `url(#${vol})`); };
     c.sleeve = (g, up, wa) => {
-      flannel(g, `M ${-wa - 5} -6 Q ${-wa - 6} ${up * 0.6} ${-wa - 3} ${up * 0.96} L ${wa + 4} ${up * 0.96} Q ${wa + 6} ${up * 0.6} ${wa + 5} -6 Q 0 -13 ${-wa - 5} -6 Z`);
-      // manche retroussée (bourrelet au coude)
-      P(g, `M ${-wa - 4} ${up * 0.86} Q 0 ${up * 0.8} ${wa + 4} ${up * 0.86} L ${wa + 5} ${up * 1.06} Q 0 ${up * 1.12} ${-wa - 5} ${up * 1.06} Z`, '#a87a45', line('#8a5a33'));
-      P(g, `M ${-wa - 4} ${up * 0.96} Q 0 ${up * 1.0} ${wa + 4} ${up * 0.96}`, 'none', { stroke: '#6b4526', 'stroke-width': 1, opacity: 0.6 });
+      wool(g, `M ${-wa - 6} -6 Q ${-wa - 8} ${up * 0.6} ${-wa - 5} ${up + 4} L ${wa + 6} ${up + 4} Q ${wa + 8} ${up * 0.6} ${wa + 6} -6 Q 0 -14 ${-wa - 6} -6 Z`);
+      for (const k of [0.35, 0.62, 0.85]) P(g, `M ${-wa - 4} ${up * k} q ${wa} ${4} ${wa * 2 + 6} ${-2}`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1, opacity: 0.45 });
     };
     c.cuffFore = (g, fo, wa) => {
-      el('circle', { cx: -wa * 0.2, cy: fo - 6, r: 0, fill: 'none' }, g);
-      P(g, `M ${-wa * 0.8} ${fo - 7} h ${wa * 1.6}`, 'none', { stroke: '#d4ad5b', 'stroke-width': 1.6, opacity: 0 });
+      // manche remontée en accordéon jusqu'au milieu de l'avant-bras
+      wool(g, `M ${-wa - 5} -4 Q ${-wa - 7} ${fo * 0.25} ${-wa - 3} ${fo * 0.42} L ${wa + 3} ${fo * 0.42} Q ${wa + 6} ${fo * 0.25} ${wa + 5} -4 Z`);
+      for (const k of [0.1, 0.22, 0.33]) P(g, `M ${-wa - 4} ${fo * k} q ${wa + 4} 3 ${wa * 2 + 8} -1`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1.1, opacity: 0.5 });
+      P(g, `M ${-wa - 3} ${fo * 0.36} L ${wa + 3} ${fo * 0.36} L ${wa + 2.5} ${fo * 0.46} L ${-wa - 2.5} ${fo * 0.46} Z`, rib, line(pull));
     };
     c.shorts = (g, th, w) => {
       P(g, `M ${-w - 4} -10 L ${-w - 4} ${th * 0.34} Q 0 ${th * 0.4} ${w + 4} ${th * 0.34} L ${w + 4} -10 Z`, lin('#2b2a2d'), line('#2b2a2d'));
-      P(g, `M ${-w - 4} ${th * 0.28} Q 0 ${th * 0.34} ${w + 4} ${th * 0.28}`, 'none', { stroke: '#4a494c', 'stroke-width': 1, opacity: 0.7 });
+      P(g, `M ${-w - 4} ${th * 0.28} Q 0 ${th * 0.34} ${w + 4} ${th * 0.28}`, 'none', { stroke: '#4a494c', 'stroke-width': 1, opacity: 0.7, 'stroke-dasharray': '2 1.5' });
+      P(g, `M ${w * 0.4} -6 q ${w * 0.3} ${th * 0.12} ${w * 0.5} ${th * 0.2}`, 'none', { stroke: '#4a494c', 'stroke-width': 1, opacity: 0.7 });
     };
     c.torsoDraw = (g, T) => {
       P(g, 'M -28 -14 Q -31 5 -21 11 L 24 11 Q 33 4 30 -14 Z', lin('#2b2a2d'), line('#2b2a2d'));
-      P(g, 'M -28 -16 Q 2 -10 30 -16 L 30 -8 Q 2 -3 -28 -8 Z', '#6c6a6c');
-      // t-shirt kaki
-      const d = `M -26 -10 C -30 -38 -31 -70 -28 ${-T + 18} Q -23 ${-T + 2} -6 ${-T} L 10 ${-T} Q 28 ${-T + 2} 31 ${-T + 18} C 36 -76 34 -44 30 -10 Q 2 -6 -26 -10 Z`;
-      P(g, d, lin(tee), line(tee));
-      P(g, `M 2 ${-T + 2} Q 10 ${-T + 12} 18 ${-T + 2}`, 'none', { stroke: dark(tee, 0.3), 'stroke-width': 1.5 });
-      P(g, `M 4 ${-T + 6} Q 11 ${-T + 16} 18 ${-T + 6}`, 'none', { stroke: '#d8b05e', 'stroke-width': 1 });
-      // chemise à carreaux ouverte par-dessus
-      flannel(g, `M -26 -6 C -31 -40 -32 -72 -28 ${-T + 18} Q -24 ${-T + 2} -8 ${-T - 1} L -2 ${-T - 1} Q -4 ${-T * 0.5} -6 -4 Q -16 -2 -26 -6 Z`);
-      flannel(g, `M 30 -6 C 35 -40 36 -72 31 ${-T + 18} Q 28 ${-T + 4} 20 ${-T} L 18 ${-T + 4} Q 22 ${-T * 0.5} 24 -4 Q 27 -4 30 -6 Z`);
-      P(g, `M -2 ${-T - 1} L -10 ${-T + 22} L -6 ${-T + 26} Z`, '#a87a45', line('#8a5a33'));
-      P(g, `M 20 ${-T} L 25 ${-T + 18} L 19 ${-T + 20} Z`, '#a87a45', line('#8a5a33'));
-      for (let i = 0; i < 4; i++) el('circle', { cx: -4.5, cy: -T + 34 + i * 20, r: 1.6, fill: '#efe6d6' }, g);
+      // pull : corps
+      const d = `M -27 -4 C -31 -38 -32 -70 -29 ${-T + 18} Q -24 ${-T + 1} -6 ${-T - 1} L 11 ${-T - 1} Q 29 ${-T + 1} 32 ${-T + 18} C 37 -76 35 -40 31 -4 Q 2 2 -27 -4 Z`;
+      wool(g, d);
+      // torsade sur le devant
+      const tw = G(g);
+      for (let i = 0; i < 9; i++) {
+        const y = -T + 16 + i * 10;
+        P(tw, `M 5 ${y} C 5 ${y + 4} 14 ${y + 5} 14 ${y + 10}`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 4.2, 'stroke-linecap': 'round', opacity: 0.55 });
+        P(tw, `M 5 ${y} C 5 ${y + 4} 14 ${y + 5} 14 ${y + 10}`, 'none', { stroke: light(pull, 0.25), 'stroke-width': 2.6, 'stroke-linecap': 'round', opacity: 0.9 });
+        P(tw, `M 14 ${y} C 14 ${y + 3} 11 ${y + 4} 10 ${y + 4.5} M 9 ${y + 5.5} C 6 ${y + 6} 5 ${y + 7} 5 ${y + 10}`, 'none', { stroke: light(pull, 0.12), 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: 0.85 });
+      }
+      for (const x of [2, 17]) P(g, `M ${x} ${-T + 14} L ${x + 0.5} -10`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1, opacity: 0.5 });
+      // bord côtelé en bas, col rond côtelé
+      P(g, `M -27 -12 Q 2 -6 31 -12 L 31 -2 Q 2 4 -27 -2 Z`, rib, line(pull));
+      P(g, `M -6 ${-T - 2} Q 2 ${-T - 6} 11 ${-T - 2} Q 18 ${-T + 2} 20 ${-T + 4} Q 10 ${-T + 14} -2 ${-T + 6} Q -6 ${-T + 2} -6 ${-T - 2} Z`, rib, line(pull));
+      P(g, `M -2 ${-T + 1} Q 8 ${-T + 9} 17 ${-T + 2}`, 'none', { stroke: dark(pull, 0.4), 'stroke-width': 1.2, opacity: 0.7 });
+      // plis d'aisselle et ombre sous la poitrine
+      P(g, `M -22 -60 Q 0 -54 28 -62`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1.3, opacity: 0.35 });
+      P(g, `M -24 ${-T + 30} q 6 8 4 18`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1.2, opacity: 0.4 });
     };
     c.backpack = (g, T) => {
       const b = '#8a8f86', b2 = '#575c55';
@@ -1141,6 +1182,7 @@ window.addEventListener('hashchange', route);
       P(g, `M ${-R * 0.62} ${-R * 1.1} Q ${-R * 0.74} ${-R * 1.7} ${-R * 0.2} ${-R * 1.86} Q ${R * 0.4} ${-R * 1.94} ${R * 0.66} ${-R * 1.5} Q ${R * 0.7} ${-R * 1.3} ${R * 0.62} ${-R * 1.22} Q ${R * 0.4} ${-R * 1.5} ${R * 0.1} ${-R * 1.52} Q ${-R * 0.22} ${-R * 1.5} ${-R * 0.38} ${-R * 1.2} Q ${-R * 0.46} ${-R * 1.0} ${-R * 0.62} ${-R * 1.1} Z`, rad(hair, 0.4, 0.3), line('#3a2418'));
       for (const [x1, y1, x2, y2] of [[-0.3, -1.7, -0.5, -1.25], [0.0, -1.78, -0.25, -1.4], [0.3, -1.72, 0.45, -1.4]])
         P(g, `M ${R * x1} ${R * y1} Q ${R * (x1 + x2) / 2 - 4} ${R * (y1 + y2) / 2} ${R * x2} ${R * y2}`, 'none', { stroke: hair2, 'stroke-width': 2.2, opacity: 0.7, 'stroke-linecap': 'round' });
+      for (const [x, y, dx, dy] of [[-0.1, -1.84, -0.18, -0.1], [0.18, -1.86, 0.1, -0.14], [-0.4, -1.72, -0.2, 0.02]]) P(g, `M ${R * x} ${R * y} q ${R * dx} ${R * dy} ${R * dx * 1.6} ${R * (dy + 0.06)}`, 'none', { stroke: hair, 'stroke-width': 1, opacity: 0.8, 'stroke-linecap': 'round' });
       // mèches ondulées qui encadrent le visage
       P(g, `M ${-R * 0.42} ${-R * 1.3} Q ${-R * 0.56} ${-R * 1.0} ${-R * 0.44} ${-R * 0.8} Q ${-R * 0.58} ${-R * 0.56} ${-R * 0.42} ${-R * 0.34} Q ${-R * 0.38} ${-R * 0.5} ${-R * 0.3} ${-R * 0.62} Q ${-R * 0.4} ${-R * 0.86} ${-R * 0.28} ${-R * 1.1} Z`, lin(hair), line('#3a2418'));
       P(g, `M ${-R * 0.42} ${-R * 0.5} Q ${-R * 0.5} ${-R * 0.4} ${-R * 0.42} ${-R * 0.32}`, 'none', { stroke: hair2, 'stroke-width': 3, 'stroke-linecap': 'round' });
