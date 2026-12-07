@@ -27,6 +27,10 @@ const MOD = {};
     n.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(r || 0).toFixed(2)})` + (sx !== undefined ? ` scale(${sx.toFixed(3)} ${(sy === undefined ? sx : sy).toFixed(3)})` : ''));
   }
   // capsule effilée qui part de (0,0) vers le bas : rayon a en haut, b en bas
+  const limb = (L, a, b, bb, bf, p) => {
+    p = p || 0.35;
+    return `M ${-a} 0 C ${-a - bb} ${L * p} ${-b - bb * 0.7} ${L * (p + 0.3)} ${-b} ${L} A ${b} ${b} 0 0 0 ${b} ${L} C ${b + bf * 0.6} ${L * (p + 0.3)} ${a + bf} ${L * p} ${a} 0 A ${a} ${a} 0 0 0 ${-a} 0 Z`;
+  };
   const cap = (L, a, b) => `M ${-a} 0 L ${-b} ${L} A ${b} ${b} 0 0 0 ${b} ${L} L ${a} 0 A ${a} ${a} 0 0 0 ${-a} 0 Z`;
 
   let DEFS, UID = 0;
@@ -112,10 +116,14 @@ const MOD = {};
     H.point = G(parent);
     shape(H.point, 'M -8 0 Q -10 9 -7 14 Q -1 18 6 15 Q 9 11 8 4 L 7 0 Z', s, rad(s));
     shape(H.point, 'M 1 12 Q 0 26 3 31 Q 6 32 6 28 L 7 12 Z', s, rad(s));
+    el('ellipse', { cx: 4.2, cy: 28.6, rx: 1.4, ry: 2, fill: light(s, 0.35) }, H.point);
+    P(H.point, 'M -5 13 Q 0 15 4 12', 'none', { stroke: dark(s, 0.35), 'stroke-width': 0.9, opacity: 0.6 });
     H.v = G(parent);
     shape(H.v, 'M -8 0 Q -10 9 -7 14 Q -1 18 6 15 Q 9 11 8 4 L 7 0 Z', s, rad(s));
     shape(H.v, 'M 1 12 Q -3 24 -2 30 Q 1 32 3 29 L 6 13 Z', s, rad(s));
     shape(H.v, 'M 4 12 Q 7 24 9 29 Q 12 30 12 26 L 8 11 Z', s, rad(s));
+    el('ellipse', { cx: 0.6, cy: 28.2, rx: 1.2, ry: 1.8, fill: light(s, 0.35) }, H.v);
+    el('ellipse', { cx: 10.6, cy: 27.2, rx: 1.2, ry: 1.8, fill: light(s, 0.35) }, H.v);
     const set = k => { for (const n in H) H[n].style.display = n === k ? '' : 'none'; };
     set('relax');
     return set;
@@ -124,10 +132,11 @@ const MOD = {};
   function arm(parent, c, near) {
     const A = { sh: G(parent) };
     const up = c.arm[0], fo = c.arm[1], wa = c.armW;
-    P(A.sh, cap(up, wa, wa * 0.86), lin(c.skin));
+    P(A.sh, limb(up, wa, wa * 0.8, wa * 0.12, wa * 0.3, 0.4), lin(c.skin));
     c.sleeve(A.sh, up, wa, near);
     A.el = G(A.sh); tf(A.el, 0, up, 0);
-    P(A.el, cap(fo, wa * 0.86, wa * 0.7), lin(c.skin));
+    P(A.el, limb(fo, wa * 0.86, wa * 0.62, wa * 0.18, wa * 0.12, 0.2), lin(c.skin));
+    P(A.el, `M ${-wa * 0.3} 2 q ${wa * 0.3} -3 ${wa * 0.6} 0`, 'none', { stroke: dark(c.skin, 0.3), 'stroke-width': 0.9, opacity: 0.4 });
     if (c.cuffFore) c.cuffFore(A.el, fo, wa);
     if (near && c.watch) {
       P(A.el, `M ${-wa * 0.75} ${fo - 9} h ${wa * 1.5} v 6 h ${-wa * 1.5} Z`, c.watch);
@@ -142,10 +151,13 @@ const MOD = {};
   function leg(parent, c, near) {
     const L = { hip: G(parent) };
     const th = c.leg[0], sh = c.leg[1], w = c.legW;
-    P(L.hip, cap(th, w, w * 0.8), lin(c.skin));
+    P(L.hip, limb(th, w, w * 0.74, w * 0.14, w * 0.26, 0.35), lin(c.skin));
     c.shorts(L.hip, th, w);
     L.kn = G(L.hip); tf(L.kn, 0, th, 0);
-    P(L.kn, cap(sh, w * 0.8, w * 0.6), lin(c.skin));
+    P(L.kn, limb(sh, w * 0.78, w * 0.5, w * 0.42, w * 0.06, 0.28), lin(c.skin));
+    el('ellipse', { cx: w * 0.25, cy: 2, rx: w * 0.42, ry: w * 0.55, fill: light(c.skin, 0.25), opacity: 0.35 }, L.kn);
+    P(L.kn, `M ${w * 0.1} ${w * 0.6} q ${w * 0.3} ${w * 0.2} ${w * 0.6} 0`, 'none', { stroke: dark(c.skin, 0.3), 'stroke-width': 0.9, opacity: 0.4 });
+    P(L.kn, `M ${-w * 0.9} ${sh * 0.2} q ${-w * 0.2} ${sh * 0.2} ${w * 0.1} ${sh * 0.45}`, 'none', { stroke: dark(c.skin, 0.25), 'stroke-width': 1, opacity: 0.3 });
     P(L.kn, `M ${-w * 0.66} ${sh - 22} L ${w * 0.64} ${sh - 22} L ${w * 0.62} ${sh} L ${-w * 0.64} ${sh} Z`, c.sock);
     P(L.kn, `M ${-w * 0.68} ${sh - 22} L ${w * 0.66} ${sh - 22} L ${w * 0.66} ${sh - 18} L ${-w * 0.68} ${sh - 18} Z`, dark(c.sock, 0.12));
     L.an = G(L.kn); tf(L.an, 0, sh, 0);
@@ -232,6 +244,8 @@ const MOD = {};
     P(C.ear, `M ${-R * 0.06} ${-R * 0.1} Q ${-R * 0.16} 0 ${-R * 0.06} ${R * 0.1}`, 'none', { stroke: dark(c.skin, 0.3), 'stroke-width': 1.4, 'stroke-linecap': 'round' });
     // visage
     shape(h, c.facePath(R), c.skin, rad(c.skin, 0.45, 0.4));
+    P(h, `M ${-R * 0.5} ${-R * 1.45} Q ${-R * 0.6} ${-R * 0.85} ${-R * 0.4} ${-R * 0.35}`, 'none', { stroke: '#fff2e0', 'stroke-width': 2.2, opacity: 0.35, 'stroke-linecap': 'round' });
+    P(h, `M ${R * 0.6} ${-R * 1.05} Q ${R * 0.6} ${-R * 0.55} ${R * 0.4} ${-R * 0.2} Q ${R * 0.55} ${-R * 0.55} ${R * 0.6} ${-R * 1.05} Z`, dark(c.skin, 0.25), { opacity: 0.25 });
     if (c.stubble) { P(h, c.stubble(R), '#8a6450', { opacity: 0.22 }); P(h, c.stubble(R), 'url(#bdStubble)', { opacity: 0.8 }); }
     // ombre portée sous le menton (sur le cou) et ombre du chapeau ou de la frange sur le front
     if (c.hatShadow) P(h, `M ${-R * 0.55} ${-R * 1.45} Q ${R * 0.05} ${-R * 1.62} ${R * 0.66} ${-R * 1.42} L ${R * 0.64} ${-R * 1.22} Q ${R * 0.05} ${-R * 1.4} ${-R * 0.56} ${-R * 1.24} Z`, '#3a2216', { opacity: 0.18 });
@@ -245,9 +259,18 @@ const MOD = {};
     }
     C.eyeN = eye(C.feat, c, R * 0.19, R * 0.235, 'eN'); tf(C.eyeN.g, -R * 0.06, -R * 1.0, 0);
     C.eyeF = eye(C.feat, c, R * 0.16, R * 0.23, 'eF'); tf(C.eyeF.g, R * 0.3, -R * 1.0, 0);
+    for (const [x, rx, k] of [[-R * 0.06, R * 0.2, 1], [R * 0.3, R * 0.17, 0.85]]) {
+      P(C.feat, `M ${x - rx} ${-R * 1.16} Q ${x} ${-R * 1.34} ${x + rx * 1.05} ${-R * 1.17}`, 'none', { stroke: dark(c.skin, 0.35), 'stroke-width': 1, opacity: 0.45 });
+      el('ellipse', { cx: x + rx * 0.2, cy: -R * 0.83, rx: rx * 0.5, ry: R * 0.05, fill: '#ffffff', opacity: 0.18 * k }, C.feat);
+    }
     C.brows = G(C.feat);
-    for (const [x, w, s, d] of [[-R * 0.06, R * 0.22, 1, -1], [R * 0.31, R * 0.18, 0.9, 1]])
+    for (const [x, w, s, d] of [[-R * 0.06, R * 0.22, 1, -1], [R * 0.31, R * 0.18, 0.9, 1]]) {
       P(C.brows, `M ${x - w} ${-R * (1.30 + 0.05 * d)} Q ${x} ${-R * 1.44} ${x + w} ${-R * (1.30 - 0.05 * d)}`, 'none', { stroke: c.brow, 'stroke-width': c.browW * s, 'stroke-linecap': 'round' });
+      for (let i = 0; i < 7; i++) {
+        const u = i / 6, bx = x - w + 2 * w * u, by = -R * (1.30 + 0.05 * d * (1 - 2 * u)) - Math.sin(u * Math.PI) * R * 0.07;
+        P(C.brows, `M ${bx} ${by + 1.6} l ${2.2 + u} ${-2.6}`, 'none', { stroke: light(c.brow, 0.15), 'stroke-width': 0.7, opacity: 0.7, 'stroke-linecap': 'round' });
+      }
+    }
     // nez (pointe vers la droite en 3/4)
     C.nose = G(C.feat);
     shape(C.nose, `M ${R * 0.12} ${-R * 0.96} Q ${R * 0.24} ${-R * 0.72} ${R * 0.3 + c.noseL} ${-R * 0.62} Q ${R * 0.3 + c.noseL} ${-R * 0.52} ${R * 0.2} ${-R * 0.52} Q ${R * 0.08} ${-R * 0.5} ${R * 0.06} ${-R * 0.58}`, c.skin, rad(c.skin, 0.3, 0.3));
@@ -294,6 +317,7 @@ const MOD = {};
       P(g, `M ${-wa - 4.5} ${up * 0.51} L ${wa + 4.8} ${up * 0.51}`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 0.9, opacity: 0.7 });
       P(g, `M ${-wa - 5} 2 Q 0 -4 ${wa + 5} 2`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 0.9, 'stroke-dasharray': '2 1.6', opacity: 0.7 });
       P(g, `M ${-wa} ${up * 0.18} q 3 ${up * 0.12} 1 ${up * 0.22}`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 1, opacity: 0.45 });
+      P(g, `M ${-wa - 4} ${up * 0.3} q ${wa} ${-3} ${wa * 1.6} ${4} M ${wa * 0.2} ${up * 0.12} q ${wa * 0.5} ${up * 0.1} ${wa * 0.4} ${up * 0.24}`, 'none', { stroke: dark(shirt, 0.35), 'stroke-width': 0.9, opacity: 0.4 });
     };
     c.shorts = (g, th, w) => {
       const d = `M ${-w - 5} -10 L ${-w - 4} ${th * 0.78} Q 0 ${th * 0.84} ${w + 4} ${th * 0.78} L ${w + 5} -10 Z`;
@@ -360,12 +384,15 @@ const MOD = {};
       // moustache épaisse
       C.must = G(g); tf(C.must, R * 0.14, -R * 0.46, 0);
       shape(C.must, `M ${-R * 0.34} ${R * 0.1} Q ${-R * 0.3} ${-R * 0.1} ${-R * 0.06} ${-R * 0.12} Q 0 ${-R * 0.06} ${R * 0.06} ${-R * 0.12} Q ${R * 0.32} ${-R * 0.12} ${R * 0.36} ${R * 0.08} Q ${R * 0.22} ${R * 0.02} ${R * 0.12} ${R * 0.06} Q 0 ${R * 0.02} ${-R * 0.12} ${R * 0.06} Q ${-R * 0.24} ${R * 0.02} ${-R * 0.34} ${R * 0.1} Z`, hair, lin('#3a2a22'));
-      for (let i = 0; i < 6; i++) P(C.must, `M ${-R * 0.25 + i * R * 0.1} ${-R * 0.06} l ${R * 0.02} ${R * 0.08}`, 'none', { stroke: '#5a4234', 'stroke-width': 0.8, opacity: 0.7 });
+      for (let i = 0; i < 14; i++) { const x = -R * 0.3 + i * R * 0.046; P(C.must, `M ${x} ${-R * 0.09 + Math.abs(x) * 0.12} l ${(x < 0 ? -1 : 1) * R * 0.025} ${R * 0.13}`, 'none', { stroke: i % 3 ? '#4a3428' : '#6a5040', 'stroke-width': 0.8, opacity: 0.75 }); }
+      P(C.must, `M ${-R * 0.2} ${-R * 0.08} Q 0 ${-R * 0.12} ${R * 0.22} ${-R * 0.08}`, 'none', { stroke: '#ffffff', 'stroke-width': 1.2, opacity: 0.15, 'stroke-linecap': 'round' });
     };
     c.hairBack = (C, g, R) => {
       // mulet : masse de cheveux sur la nuque, pointes effilées
       P(g, `M ${-R * 0.5} ${-R * 1.45} Q ${-R * 0.78} ${-R * 1.1} ${-R * 0.7} ${-R * 0.62} Q ${-R * 0.66} ${-R * 0.42} ${-R * 0.54} ${-R * 0.36} L ${-R * 0.58} ${-R * 0.5} L ${-R * 0.46} ${-R * 0.4} L ${-R * 0.46} ${-R * 0.56} L ${-R * 0.36} ${-R * 0.5} Q ${-R * 0.34} ${-R * 0.9} ${-R * 0.2} ${-R * 1.3} Z`, lin(hair), line('#3a2a22'));
       for (const k of [0.2, 0.45, 0.7]) P(g, `M ${-R * (0.52 + 0.1 * k)} ${-R * (1.2 - k * 0.6)} q ${-R * 0.05} ${R * 0.14} ${R * 0.02} ${R * 0.24}`, 'none', { stroke: '#4a3a32', 'stroke-width': 1.4, opacity: 0.8, 'stroke-linecap': 'round' });
+      for (let i = 0; i < 6; i++) P(g, `M ${-R * (0.42 + i * 0.05)} ${-R * 1.2} q ${-R * 0.08} ${R * 0.3} ${-R * (0.02 - i * 0.01)} ${R * (0.55 + (i % 2) * 0.1)}`, 'none', { stroke: i % 2 ? '#5a463c' : '#0f0a08', 'stroke-width': 1, opacity: 0.7, 'stroke-linecap': 'round' });
+      P(g, `M ${-R * 0.62} ${-R * 1.2} Q ${-R * 0.7} ${-R * 0.9} ${-R * 0.64} ${-R * 0.6}`, 'none', { stroke: '#ffffff', 'stroke-width': 2, opacity: 0.12, 'stroke-linecap': 'round' });
     };
     c.hairFront = (C, g, R) => {
       // dégradé sur le côté, pattes
@@ -426,6 +453,9 @@ const MOD = {};
       for (const k of [0.35, 0.62, 0.85]) P(g, `M ${-wa - 4} ${up * k} q ${wa} ${4} ${wa * 2 + 6} ${-2}`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1, opacity: 0.45 });
     };
     c.cuffFore = (g, fo, wa) => {
+      // coude couvert par la maille, quelle que soit la flexion
+      P(g, `M ${-wa - 6} 0 A ${wa + 6} ${wa + 6} 0 1 0 ${wa + 6} 0 A ${wa + 6} ${wa + 6} 0 1 0 ${-wa - 6} 0 Z`, knit, line(pull));
+      P(g, `M ${-wa - 6} 0 A ${wa + 6} ${wa + 6} 0 1 0 ${wa + 6} 0 A ${wa + 6} ${wa + 6} 0 1 0 ${-wa - 6} 0 Z`, `url(#${vol})`);
       // manche remontée en accordéon jusqu'au milieu de l'avant-bras
       wool(g, `M ${-wa - 5} -4 Q ${-wa - 7} ${fo * 0.25} ${-wa - 3} ${fo * 0.42} L ${wa + 3} ${fo * 0.42} Q ${wa + 6} ${fo * 0.25} ${wa + 5} -4 Z`);
       for (const k of [0.1, 0.22, 0.33]) P(g, `M ${-wa - 4} ${fo * k} q ${wa + 4} 3 ${wa * 2 + 8} -1`, 'none', { stroke: dark(pull, 0.35), 'stroke-width': 1.1, opacity: 0.5 });
@@ -435,9 +465,12 @@ const MOD = {};
       P(g, `M ${-w - 4} -10 L ${-w - 4} ${th * 0.34} Q 0 ${th * 0.4} ${w + 4} ${th * 0.34} L ${w + 4} -10 Z`, lin(K.short), line(K.short));
       P(g, `M ${-w - 4} ${th * 0.28} Q 0 ${th * 0.34} ${w + 4} ${th * 0.28}`, 'none', { stroke: '#4a494c', 'stroke-width': 1, opacity: 0.7, 'stroke-dasharray': '2 1.5' });
       P(g, `M ${w * 0.4} -6 q ${w * 0.3} ${th * 0.12} ${w * 0.5} ${th * 0.2}`, 'none', { stroke: '#4a494c', 'stroke-width': 1, opacity: 0.7 });
+      P(g, `M ${-w - 4} ${th * 0.18} q ${w} ${th * 0.06} ${w * 2 + 8} 0`, 'none', { stroke: '#000000', 'stroke-width': 1, opacity: 0.25 });
     };
     c.torsoDraw = (g, T) => {
       P(g, 'M -28 -14 Q -31 5 -21 11 L 24 11 Q 33 4 30 -14 Z', lin(K.short), line(K.short));
+      P(g, 'M 14 -10 Q 16 0 12 9', 'none', { stroke: dark(K.short, 0.5), 'stroke-width': 1, opacity: 0.8, 'stroke-dasharray': '2 1.5' });
+      for (const x of [-18, 2, 22]) el('rect', { x, y: -12, width: 3, height: 7, rx: 1, fill: light(K.short, 0.1) }, g);
       // pull : corps
       const d = `M -27 -4 C -31 -38 -32 -70 -29 ${-T + 18} Q -24 ${-T + 1} -6 ${-T - 1} L 11 ${-T - 1} Q 29 ${-T + 1} 32 ${-T + 18} C 37 -76 35 -40 31 -4 Q 2 2 -27 -4 Z`;
       wool(g, d);
@@ -470,24 +503,39 @@ const MOD = {};
     };
     c.facePath = R => `M ${-R * 0.52} ${-R * 1.5} Q ${-R * 0.66} ${-R * 0.8} ${-R * 0.44} ${-R * 0.32} Q ${-R * 0.22} ${R * 0.02} ${R * 0.12} ${R * 0.0} Q ${R * 0.42} ${-R * 0.04} ${R * 0.56} ${-R * 0.36} Q ${R * 0.68} ${-R * 0.72} ${R * 0.64} ${-R * 1.1} Q ${R * 0.62} ${-R * 1.6} ${R * 0.1} ${-R * 1.74} Q ${-R * 0.42} ${-R * 1.74} ${-R * 0.52} ${-R * 1.5} Z`;
     c.hairBack = (C, g, R) => {
-      // queue de cheval ondulée, attachée derrière
+      // queue de cheval ondulée en plusieurs mèches, attachée derrière
       C.pony = G(g); tf(C.pony, -R * 0.62, -R * 1.25, 0);
-      P(C.pony, `M 0 -6 Q -22 2 -24 26 Q -28 46 -16 62 Q -24 72 -14 84 Q -4 74 -6 62 Q 6 46 -2 30 Q 2 18 10 6 Z`, lin(hair), line('#3a2418'));
-      P(C.pony, `M -16 62 Q -24 72 -14 84 Q -4 74 -6 62 Q -10 58 -16 62 Z`, hair2, { opacity: 0.9 });
-      for (const [a, b] of [[-14, 20], [-18, 40], [-10, 56]]) P(C.pony, `M ${a} ${b} q -6 8 0 16`, 'none', { stroke: hair2, 'stroke-width': 2, opacity: 0.7, 'stroke-linecap': 'round' });
-      P(C.pony, 'M -4 -4 Q 6 -2 10 6', 'none', { stroke: K.chouchou, 'stroke-width': 7, 'stroke-linecap': 'round' });
+      P(C.pony, `M 0 -6 Q -24 2 -27 26 Q -31 48 -18 64 Q -26 74 -15 88 Q -3 76 -6 62 Q 7 46 -1 30 Q 3 18 10 6 Z`, lin(hair), line('#3a2418'));
+      P(C.pony, `M -4 4 Q -18 14 -16 34 Q -14 50 -24 62 Q -12 58 -9 44 Q -6 24 2 10 Z`, dark(hair, 0.12), { opacity: 0.8 });
+      P(C.pony, `M -2 2 Q 6 20 0 38 Q -4 50 2 60 Q -8 52 -8 40 Q -4 22 -2 2 Z`, light(hair, 0.08), { opacity: 0.8 });
+      P(C.pony, `M -18 60 Q -27 72 -15 88 Q -3 76 -6 62 Q -11 57 -18 60 Z`, hair2, { opacity: 0.95 });
+      P(C.pony, `M -22 70 q -6 8 -2 14 M -10 72 q 4 6 0 12`, 'none', { stroke: hair2, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.9 });
+      for (const [a, b2, w] of [[-14, 18, 2.2], [-20, 38, 2], [-10, 52, 1.8], [-4, 28, 1.4], [-22, 52, 1.2]]) P(C.pony, `M ${a} ${b2} q -6 8 0 16 q 5 6 0 12`, 'none', { stroke: hair2, 'stroke-width': w, opacity: 0.65, 'stroke-linecap': 'round' });
+      for (const [a, b2] of [[-8, 12], [-16, 30], [-6, 44]]) P(C.pony, `M ${a} ${b2} q -4 6 0 12`, 'none', { stroke: dark(hair, 0.35), 'stroke-width': 1, opacity: 0.6, 'stroke-linecap': 'round' });
+      P(C.pony, 'M -4 -4 Q 6 -2 10 6', 'none', { stroke: K.chouchou, 'stroke-width': 8, 'stroke-linecap': 'round' });
+      P(C.pony, 'M -3 -6 Q 6 -4 9 2', 'none', { stroke: light(K.chouchou, 0.3), 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.8 });
+      P(C.pony, 'M -2 -2 q 3 3 2 7 M 3 -2 q 3 3 2 7', 'none', { stroke: dark(K.chouchou, 0.3), 'stroke-width': 0.9, opacity: 0.7 });
       // masse arrière
       P(g, `M ${-R * 0.6} ${-R * 1.5} Q ${-R * 0.82} ${-R * 1.1} ${-R * 0.56} ${-R * 0.92} L ${-R * 0.2} ${-R * 1.1} Z`, lin(hair), line('#3a2418'));
     };
     c.hairFront = (C, g, R) => {
       // dessus de la tête, raie au milieu, cheveux tirés en arrière
       P(g, `M ${-R * 0.62} ${-R * 1.1} Q ${-R * 0.74} ${-R * 1.7} ${-R * 0.2} ${-R * 1.86} Q ${R * 0.4} ${-R * 1.94} ${R * 0.66} ${-R * 1.5} Q ${R * 0.7} ${-R * 1.3} ${R * 0.62} ${-R * 1.22} Q ${R * 0.4} ${-R * 1.5} ${R * 0.1} ${-R * 1.52} Q ${-R * 0.22} ${-R * 1.5} ${-R * 0.38} ${-R * 1.2} Q ${-R * 0.46} ${-R * 1.0} ${-R * 0.62} ${-R * 1.1} Z`, rad(hair, 0.4, 0.3), line('#3a2418'));
+      // reflet doux sur le dessus de la tête + mèches tirées vers l'arrière
+      P(g, `M ${-R * 0.5} ${-R * 1.6} Q ${-R * 0.1} ${-R * 1.9} ${R * 0.4} ${-R * 1.74} Q ${-R * 0.05} ${-R * 1.78} ${-R * 0.5} ${-R * 1.6} Z`, '#ffffff', { opacity: 0.16 });
+      for (let i = 0; i < 9; i++) {
+        const u = i / 8, x0 = R * (0.55 - u * 0.95), y0 = -R * (1.5 + Math.sin(u * Math.PI) * 0.34);
+        P(g, `M ${x0} ${y0} Q ${x0 - R * 0.25} ${y0 - R * 0.06} ${x0 - R * 0.45} ${y0 + R * 0.12}`, 'none', { stroke: i % 2 ? dark(hair, 0.3) : hair2, 'stroke-width': i % 2 ? 0.9 : 1.4, opacity: 0.6, 'stroke-linecap': 'round' });
+      }
       for (const [x1, y1, x2, y2] of [[-0.3, -1.7, -0.5, -1.25], [0.0, -1.78, -0.25, -1.4], [0.3, -1.72, 0.45, -1.4]])
         P(g, `M ${R * x1} ${R * y1} Q ${R * (x1 + x2) / 2 - 4} ${R * (y1 + y2) / 2} ${R * x2} ${R * y2}`, 'none', { stroke: hair2, 'stroke-width': 2.2, opacity: 0.7, 'stroke-linecap': 'round' });
       for (const [x, y, dx, dy] of [[-0.1, -1.84, -0.18, -0.1], [0.18, -1.86, 0.1, -0.14], [-0.4, -1.72, -0.2, 0.02]]) P(g, `M ${R * x} ${R * y} q ${R * dx} ${R * dy} ${R * dx * 1.6} ${R * (dy + 0.06)}`, 'none', { stroke: hair, 'stroke-width': 1, opacity: 0.8, 'stroke-linecap': 'round' });
       // mèches ondulées qui encadrent le visage
       P(g, `M ${-R * 0.42} ${-R * 1.3} Q ${-R * 0.56} ${-R * 1.0} ${-R * 0.44} ${-R * 0.8} Q ${-R * 0.58} ${-R * 0.56} ${-R * 0.42} ${-R * 0.34} Q ${-R * 0.38} ${-R * 0.5} ${-R * 0.3} ${-R * 0.62} Q ${-R * 0.4} ${-R * 0.86} ${-R * 0.28} ${-R * 1.1} Z`, lin(hair), line('#3a2418'));
       P(g, `M ${-R * 0.42} ${-R * 0.5} Q ${-R * 0.5} ${-R * 0.4} ${-R * 0.42} ${-R * 0.32}`, 'none', { stroke: hair2, 'stroke-width': 3, 'stroke-linecap': 'round' });
+      P(g, `M ${-R * 0.36} ${-R * 1.2} Q ${-R * 0.48} ${-R * 1.0} ${-R * 0.38} ${-R * 0.82} Q ${-R * 0.48} ${-R * 0.64} ${-R * 0.36} ${-R * 0.46}`, 'none', { stroke: dark(hair, 0.35), 'stroke-width': 1, opacity: 0.7 });
+      P(g, `M ${-R * 0.3} ${-R * 0.5} q ${-R * 0.12} ${R * 0.1} ${-R * 0.04} ${R * 0.22} q ${R * 0.06} ${R * 0.06} ${-R * 0.02} ${R * 0.12}`, 'none', { stroke: hair2, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.9 });
+      P(g, `M ${R * 0.64} ${-R * 1.1} Q ${R * 0.74} ${-R * 0.9} ${R * 0.66} ${-R * 0.7}`, 'none', { stroke: hair2, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.8 });
       P(g, `M ${R * 0.66} ${-R * 1.24} Q ${R * 0.8} ${-R * 0.96} ${R * 0.68} ${-R * 0.76} Q ${R * 0.78} ${-R * 0.58} ${R * 0.64} ${-R * 0.42} Q ${R * 0.62} ${-R * 0.6} ${R * 0.6} ${-R * 0.76} Q ${R * 0.68} ${-R * 1.0} ${R * 0.58} ${-R * 1.2} Z`, lin(hair), line('#3a2418'));
       // boucles d'oreilles dorées
       el('circle', { cx: -R * 0.3, cy: -R * 0.74, r: 2.6, fill: '#d4ad5b' }, g);
