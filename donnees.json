@@ -41,5 +41,27 @@
       "pays": "France",
       "code": "FR"
     }
-  }
+  },
+  "contact": {
+    "whatsapp": null,
+    "email": null
+  },
+  "questions": [
+    {
+      "question": "Combien de temps partez-vous ?",
+      "reponse": "Un an ! Départ de Paris le 31 mars 2027, arrivée à Bangkok le 1er avril, et retour depuis Bali le 1er avril 2028."
+    },
+    {
+      "question": "Quels pays allez-vous visiter ?",
+      "reponse": "Neuf pays, dans cet ordre : Thaïlande, Cambodge, Vietnam, Chine, Corée du Sud, Japon, Taïwan, Philippines et Indonésie. L'onglet Pays donne les dates et les villes de chaque pays."
+    },
+    {
+      "question": "Comment suivre vos nouvelles ?",
+      "reponse": "Revenez sur ce site : l'onglet Nouveau montre les dernières étapes, avec un badge sur ce qui a été publié depuis votre dernière visite. La carte montre où nous sommes."
+    },
+    {
+      "question": "Comment vous poser une question ?",
+      "reponse": "Avec le formulaire juste en dessous : votre question part sur WhatsApp, et nous y répondons ici."
+    }
+  ]
 }

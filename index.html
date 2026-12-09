@@ -38,7 +38,7 @@ header .hsub{margin:10px 0 0;font:600 clamp(20px,2.4vw,26px)/1.2 Rubik,sans-seri
 .count .n{font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(48px,8vw,96px);line-height:1;color:var(--saf);white-space:nowrap}
 .count .l{color:#eadcc8}
 /* Onglets façon intercalaires de carnet : une couleur de la palette par onglet */
-:root{--t-nouveau:#d9773a;--t-carte:#a3bba0;--t-pays:#efe3cb;--t-journal:#c9a56b;--b-nouveau:light-dark(#f8e8da,#2b1c13);--b-carte:light-dark(#edf3eb,#172019);--b-pays:light-dark(#f5eee7,#221915);--b-journal:light-dark(#f8f1e3,#25200f)}
+:root{--t-nouveau:#d9773a;--t-carte:#a3bba0;--t-pays:#efe3cb;--t-journal:#c9a56b;--b-nouveau:light-dark(#f8e8da,#2b1c13);--b-carte:light-dark(#edf3eb,#172019);--b-pays:light-dark(#f5eee7,#221915);--b-journal:light-dark(#f8f1e3,#25200f);--t-questions:#d39b8a;--b-questions:light-dark(#f9ece8,#2a1a17)}
 nav .wrap{align-items:flex-end;min-height:60px}
 nav b{align-self:center}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
@@ -49,6 +49,7 @@ nav .tabs a[data-t=nouveau]{--tc:var(--t-nouveau);--tb:var(--b-nouveau)}
 nav .tabs a[data-t=carte]{--tc:var(--t-carte);--tb:var(--b-carte)}
 nav .tabs a[data-t=pays]{--tc:var(--t-pays);--tb:var(--b-pays)}
 nav .tabs a[data-t=journal]{--tc:var(--t-journal);--tb:var(--b-journal)}
+nav .tabs a[data-t=questions]{--tc:var(--t-questions);--tb:var(--b-questions)}
 #nouveau{background:var(--b-nouveau)}
 #carte{background:var(--b-carte)}
 #pays,#paysv>.band:not(.pvh){background:var(--b-pays)}
@@ -64,9 +65,10 @@ nav .tabs a[data-t=journal]{--tc:var(--t-journal);--tb:var(--b-journal)}
 body[data-tab=nouveau]{--pg:var(--b-nouveau);--card:light-dark(#fbeadb,#3a2417);--line:light-dark(#e6b48d,#5a3a26);--acc:light-dark(#a8521f,#f0a46f);--ft:var(--t-nouveau)}
 body[data-tab=carte]{--pg:var(--b-carte);--card:light-dark(#eef5ec,#1f2c22);--line:light-dark(#aec6a9,#34493a);--acc:light-dark(#46653f,#b9cfb6);--ft:var(--t-carte)}
 body[data-tab=pays]{--pg:var(--b-pays);--card:light-dark(#f8f1e2,#30251c);--line:light-dark(#d8c39c,#4d3d2e);--acc:light-dark(#5b3a2e,#efe3cb);--ft:var(--t-pays)}
+body[data-tab=questions]{--pg:var(--b-questions);--card:light-dark(#fdf5f2,#3a2420);--line:light-dark(#e3b9ad,#5a3832);--acc:light-dark(#9a4f3e,#eab3a5);--ft:var(--t-questions)}
 body[data-tab=journal]{--pg:var(--b-journal);--card:light-dark(#f6ecd6,#332a16);--line:light-dark(#cfae74,#5a4a26);--acc:light-dark(#7a5626,#e2c48f);--ft:var(--t-journal)}
 body[data-tab]{background:var(--pg)}
-body[data-tab] main,body[data-tab] #nouveau,body[data-tab] #carte,body[data-tab] #pays,body[data-tab] #journal,body[data-tab] #paysv>.band:not(.pvh){background:var(--pg)}
+body[data-tab] main,body[data-tab] #nouveau,body[data-tab] #carte,body[data-tab] #pays,body[data-tab] #journal,body[data-tab] #questions,body[data-tab] #paysv>.band:not(.pvh){background:var(--pg)}
 body[data-tab] main h2,body[data-tab] #paysv h3{color:var(--acc)}
 body[data-tab] .box h2{color:var(--acc)}
 body[data-tab] .newc,body[data-tab] .pcard,body[data-tab] #journal .post{background:var(--card);border-color:var(--line)}
@@ -138,6 +140,24 @@ nav{view-transition-name:entete-nav}
 .sec h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:8px}
 .sec .sub{color:var(--mute);margin:0 0 24px;max-width:65ch}
 .alt{background:var(--jade2)}
+/* Questions-réponses */
+.qa{display:grid;gap:12px;max-width:820px;margin:0 0 36px;padding:0;list-style:none}
+.qa details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+.qa summary{cursor:pointer;padding:14px 0;font-weight:600;font-family:Rubik,sans-serif;font-size:18px}
+.ask .chip[hidden]{display:none}
+@media(max-width:600px){nav .tabs{gap:2px}nav .tabs a{padding:10px 7px 12px;font-size:14px}}
+.qa summary:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
+.qa .rep{margin:0 0 16px;white-space:pre-line}
+.qa small{display:block;color:var(--mute);margin:-8px 0 14px}
+.ask{max-width:820px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ask h3{margin:0 0 6px;font-family:Rubik,sans-serif;color:var(--acc)}
+.ask p{margin:0 0 14px;color:var(--mute)}
+.ask label{display:block;font-weight:600;margin:12px 0 6px}
+.ask textarea,.ask input{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ask textarea{min-height:110px;resize:vertical}
+.ask .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.ask button.wa{border:0;cursor:pointer;font:inherit;font-weight:600}
+.ask .hint{font-size:14px;color:var(--mute);margin:0}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:28px;color:var(--mute);max-width:720px}
 .empty b{color:var(--ink);font-family:Rubik,sans-serif;font-size:20px;display:block;margin-bottom:6px}
 .feed{display:grid;gap:18px;max-width:820px}
@@ -316,7 +336,7 @@ footer .wrap{display:grid}
 <body>
 <div class="demo err" id="err" hidden></div>
 <div class="demo" id="demo" hidden>Aperçu avec des exemples : ces entrées ne sont pas réelles.</div>
-<nav><div class="wrap"><b>Carnet d'Asie</b><span class="tabs" role="tablist"><a href="#nouveau" class="navnew" data-t="nouveau">Nouveau<span class="dot" id="navdot" hidden></span></a><a href="#carte" data-t="carte">Carte</a><a href="#pays" data-t="pays">Pays</a><a href="#journal" data-t="journal">Journal</a></span></div></nav>
+<nav><div class="wrap"><b>Carnet d'Asie</b><span class="tabs" role="tablist"><a href="#nouveau" class="navnew" data-t="nouveau">Nouveau<span class="dot" id="navdot" hidden></span></a><a href="#carte" data-t="carte">Carte</a><a href="#pays" data-t="pays">Pays</a><a href="#journal" data-t="journal">Journal</a><a href="#questions" data-t="questions">Questions</a></span></div></nav>
 <div id="home" class="view">
 <header class="band" id="entete"><div class="wrap">
   <div>
@@ -367,6 +387,22 @@ footer .wrap{display:grid}
   <h2>Le journal</h2>
   <p class="sub">Les nouvelles d'Antoine et Emma, étape par étape, de la plus récente à la plus ancienne.</p>
   <div id="feed"></div>
+</div></section>
+
+<section class="band sec" id="questions"><div class="wrap">
+  <h2>Vos questions</h2>
+  <p class="sub">Une question sur le voyage, un pays, la vie sur la route ? Écrivez-la ci-dessous : nous répondons ici, pour que tout le monde en profite.</p>
+  <div class="qa" id="qa"></div>
+  <form class="ask" id="ask">
+    <h3>Poser une question</h3>
+    <p>Votre question part sur WhatsApp, déjà écrite : il ne reste qu'à l'envoyer.</p>
+    <label for="askq">Votre question</label>
+    <textarea id="askq" required placeholder="Par exemple : qu'est-ce que vous avez préféré manger au Vietnam ?"></textarea>
+    <label for="askn">Votre prénom (facultatif)</label>
+    <input id="askn" type="text" autocomplete="given-name">
+    <div class="row"><button type="submit" class="wa">Envoyer sur WhatsApp</button><a class="chip" id="askmail" hidden>Ou par e-mail</a></div>
+    <p class="hint" id="askhint"></p>
+  </form>
 </div></section>
 
 </div>
@@ -540,6 +576,20 @@ setInterval(tickClock, 30000);
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
 }
 
+// Questions-réponses : les réponses sont dans donnees.json (« questions »), les nouvelles questions partent par WhatsApp ou e-mail
+{
+  const QUESTIONS = Array.isArray(D.questions) ? D.questions.filter(q => q && q.question && q.reponse) : [];
+  const CONTACT = D.contact || {};
+  const numero = String(CONTACT.whatsapp || '').replace(/[^0-9]/g, '');
+  const mail = typeof CONTACT.email === 'string' && /@/.test(CONTACT.email) ? CONTACT.email : '';
+  $('qa').innerHTML = QUESTIONS.length ? QUESTIONS.map(q => '<details><summary>' + esc(q.question) + '</summary>' + (q.de || q.date ? '<small>' + esc([q.de ? 'Question de ' + q.de : '', q.date ? fmt(q.date) : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '<p class="rep">' + esc(q.reponse) + '</p></details>').join('')
+    : '<div class="empty"><b>Pas encore de question.</b>Soyez le premier ou la première à en poser une !</div>';
+  $('askhint').textContent = numero ? 'Le message arrive directement chez nous.' : 'WhatsApp vous laisse choisir à qui l’envoyer : Antoine, Emma ou le groupe.';
+  const texte = () => { const q = $('askq').value.trim(), n = $('askn').value.trim(); return 'Question pour le Carnet d’Asie' + (n ? ' (de ' + n + ')' : '') + ' : ' + q; };
+  $('ask').addEventListener('submit', e => { e.preventDefault(); if (!$('askq').value.trim()) { $('askq').focus(); return; } window.open('https://wa.me/' + numero + '?text=' + encodeURIComponent(texte()), '_blank', 'noopener'); });
+  if (mail) { const a = $('askmail'); a.hidden = false; a.addEventListener('click', () => { a.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Question pour le Carnet d’Asie') + '&body=' + encodeURIComponent(texte()); }); }
+}
+
 // Copier le lien du site
 $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(SITE_URL); $('copied').hidden = false; setTimeout(() => { $('copied').hidden = true; }, 2500); } catch (err) { $('copied').textContent = 'Copie impossible ici : sélectionnez le lien ci-dessus.'; $('copied').hidden = false; } });
 
@@ -664,7 +714,7 @@ const renderCountry = code => {
 $('paysv').addEventListener('click', e => { const b = e.target.closest('.jump button'); if (b) document.getElementById(b.dataset.to)?.scrollIntoView({ behavior: 'smooth' }); });
 
 const baseTitle = document.title;
-const TABS = ['nouveau', 'carte', 'pays', 'journal'];
+const TABS = ['nouveau', 'carte', 'pays', 'journal', 'questions'];
 const applyRoute = () => {
   const hs = location.hash.slice(1);
   const code = Object.keys(SLUG).find(k => SLUG[k] === hs && COUNTRIES.some(c => c.code === k));

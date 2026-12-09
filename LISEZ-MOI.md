@@ -76,3 +76,21 @@ Si vous utilisez aussi Polarsteps, mettez son lien dans `"lienDirect": "https://
 - **Vidéos :** gardez sur le site des clips courts (30-60 s, 720p, moins de 20 Mo ; l'envoi par le navigateur est limité à 25 Mo par fichier). Les vidéos longues et la 4K vont sur **YouTube** (non répertoriées) et se mettent dans `"youtube"`.
 - **Supprimer le test de Tours** avant d'envoyer le lien : retirez son bloc dans `"journal"`, et les fichiers `photos/tours-test-*.jpg` et `videos/tours-test.mp4`.
 - **Aperçu avec exemples :** ajoutez `#apercu` à la fin de l'adresse.
+
+## Questions-réponses (onglet « Questions »)
+
+Les visiteurs écrivent leur question dans le formulaire de l'onglet **Questions** : elle part sur WhatsApp, déjà rédigée, et c'est eux qui choisissent à qui l'envoyer (Antoine, Emma ou le groupe). Le site n'a pas de serveur, donc rien ne s'affiche tout seul : c'est vous qui publiez les réponses.
+
+Pour publier une réponse, ajoutez un bloc dans la liste `questions` de **donnees.json** :
+
+```json
+{ "question": "Qu'avez-vous préféré manger au Vietnam ?", "reponse": "Le bún chả à Hanoï !", "de": "Mamie", "date": "2027-07-12" }
+```
+
+`de` (prénom de la personne) et `date` sont facultatifs. Les questions s'affichent dans l'ordre de la liste.
+
+Pour que les questions arrivent directement chez vous, remplissez `contact` dans donnees.json :
+- `"whatsapp": "33612345678"` : numéro au format international, sans le + ni le 0 du début ;
+- `"email": "vous@exemple.fr"` : ajoute un lien « Ou par e-mail ».
+
+Laissez `null` pour ne rien afficher. Attention : ce qui est écrit dans donnees.json est public.
